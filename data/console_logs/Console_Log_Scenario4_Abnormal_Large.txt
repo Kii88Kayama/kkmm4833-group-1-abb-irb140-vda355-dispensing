@@ -1,0 +1,19 @@
+[sandboxScript:info] Simulation started.
+[/IRB140/script:info] [VDA355-V3.7] 700mm-Pitch Dual-Watchdog [0.70-1.60 ud] Initialized (5 modules).
+[/IRB140/script:info] [VDA355-V3.7] Sensor = 0 at start -> Feeding upstream Module 1 to station...
+[/IRB140/script:info] [VDA355-V3.7] Sensor = 1 | Module 1 centered at (X=500.0, Y=-5.9) mm -> Dispensing...
+[/IRB140/script:info] [Mod1 | Corner 1 (Hover)] TCP=(424.5, -183.4, 300.0) mm | J1=-27.29, J2=4.93, J3=-23.13, J4=-0.00, J5=-71.80, J6=-27.29 deg
+[/IRB140/script:info] [Mod1 | Corner 1 (Start)] TCP=(424.5, -183.4, 250.0) mm | J1=-27.29, J2=1.57, J3=-28.13, J4=-0.00, J5=-63.44, J6=-27.29 deg
+[/IRB140/script:info] [Mod1 | Corner 2] TCP=(575.5, -183.4, 250.0) mm | J1=-19.91, J2=-19.37, J3=-3.82, J4=-0.00, J5=-66.81, J6=-19.91 deg
+[/IRB140/script:info] [Mod1 | Corner 3] TCP=(575.5, 171.6, 250.0) mm | J1=18.71, J2=-18.80, J3=-4.58, J4=0.00, J5=-66.62, J6=18.71 deg
+[/IRB140/script:info] [Mod1 | Corner 4] TCP=(424.5, 171.6, 250.0) mm | J1=25.76, J2=2.42, J3=-28.95, J4=0.00, J5=-63.48, J6=25.76 deg
+[/IRB140/script:info] [Mod1 | Corner 1 (End)] TCP=(424.5, -183.4, 250.0) mm | J1=-27.29, J2=1.57, J3=-28.13, J4=-0.00, J5=-63.44, J6=-27.29 deg
+[/IRB140/script:info] [VDA355-V3.7] Module 1 Dispensing Complete at t = 18.05 s.
+[/IRB140/script:info] [VDA355-V3.7] Sensor = 1 | Module 2 centered at (X=500.0, Y=-6.8) mm -> Dispensing...
+[/IRB140/script:info] [VDA355-V3.7] Module 2 Dispensing Complete at t = 35.50 s.
+[/IRB140/script:info] [Safety Watchdog - EMPTY] Sensor = 0 after 1.63 unit pitches (1140 mm) ? Conveyor stopped automatically. Robot holding at Home.
+[/IRB140/script:info] [VDA355-V3.7] 2-Module Batch Complete! Active Batch Time = 41.10 s | Avg Takt = 20.55 s/mod | Line Throughput = 175.2 modules/hr
+[sandboxScript:info] Simulation suspended.
+[sandboxScript:info] Simulation resumed.
+[sandboxScript:info] Simulation stopping...
+[sandboxScript:info] Simulation stopped.

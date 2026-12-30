@@ -1,0 +1,17 @@
+﻿# Raw screen recordings (upload full 1.0x MP4s to Google Drive instead)
+raw_videos/
+*.mp4
+*.avi
+*.mkv
+
+# Office & OS temporary files
+~$*.docx
+~$*.pptx
+Thumbs.db
+.DS_Store
+
+# Python & MATLAB caches
+__pycache__/
+*.pyc
+.venv/
+*.asv

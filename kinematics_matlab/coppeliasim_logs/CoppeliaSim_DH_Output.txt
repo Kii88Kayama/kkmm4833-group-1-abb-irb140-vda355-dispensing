@@ -1,0 +1,10 @@
+Denavit-Hartenberg parameters (classic DH convention):
+[Kinematics >> Denavit-Hartenberg Extractor@addOnScript:warning] module 'matrix' was implicitly loaded.
+[Kinematics >> Denavit-Hartenberg Extractor@addOnScript:warning] "matrix" module is deprecated. please use simEigen
+    - between joint '/joint{0}' and joint '/joint{1}': d=0.3521 [m], theta=0.0 [deg], r=0.0700 [m], alpha=90.0 [deg]
+    - between joint '/joint{1}' and joint '/joint{2}': d=0.0000 [m], theta=-0.0 [deg], r=0.3600 [m], alpha=0.0 [deg]
+    - between joint '/joint{2}' and joint '/joint{3}': d=0.0000 [m], theta=-90.0 [deg], r=0.0000 [m], alpha=-90.0 [deg]
+    - between joint '/joint{3}' and joint '/joint{4}': d=0.1540 [m], theta=0.0 [deg], r=0.0000 [m], alpha=90.0 [deg]
+    - between joint '/joint{4}' and joint '/joint{5}': d=0.0000 [m], theta=90.0 [deg], r=0.0000 [m], alpha=90.0 [deg]
+    - between joint '/joint{5}' and object '/tip': d=0.0000 [m], theta=180.0 [deg], r=0.0000 [m], alpha=0.0 [deg]
+Keep in mind that for a same kinematic chain, there can be an infinite number of D-H parameter definitions (depends on the selected direction of the X/Y axes around their joint axis.)
