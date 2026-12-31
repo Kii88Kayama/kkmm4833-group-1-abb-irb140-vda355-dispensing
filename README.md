@@ -53,20 +53,60 @@ The closed-loop controller ([`simulation/scripts/CoppeliaSim_Overall_Lua_Script.
 - **Custom 6-DOF Analytical Jacobian DLS IK:** Solves inverse kinematics online using Damped Least Squares (`λ = 0.03`, max `50 iter/step`) while maintaining the fixed `90°` perpendicular nozzle orientation at `Z = 250.0 mm`.
 - **Module-Parented Sealant Bead Drawing:** Renders the `6.0 mm` adhesive bead directly parented to the active VDA 355 module so deposited beads travel downstream with the workpiece during indexing.
 
+### Multi-View Workcell & Dispensing Inspection (Scenario 1 Standard)
+
 <table>
   <tr>
     <td align="center" width="50%">
-      <img src="media/images/figB_2a_dispensing_bead_closeup.png" alt="6.0 mm bead deposition at 5.0 mm standoff" width="100%" />
+      <img src="media/images/fig_view_iso_standoff.png" alt="Isometric view of ABB IRB 140 over VDA 355 module at station centerline" width="100%" />
       <br />
-      <em>(a) 6.0 mm bead deposition at 5.0 mm standoff.</em>
+      <em>(a) Isometric view: ABB IRB 140 positioned over VDA 355 module at station centerline.</em>
     </td>
     <td align="center" width="50%">
-      <img src="media/images/figB_2b_watchdog_jam_halt.png" alt="Scenario 3 JAM halt at 0.58 ud with safe Home lock" width="100%" />
+      <img src="media/images/fig_view_front_standoff.png" alt="Front view showing 150.0 mm nozzle maintaining 90 degree vertical orientation and 5.0 mm standoff" width="100%" />
       <br />
-      <em>(b) Scenario 3 JAM halt at 0.58 ud with safe Home lock.</em>
+      <em>(b) Front view: 150.0 mm nozzle maintaining 90° vertical orientation and 5.0 mm standoff (Z = 250.0 mm).</em>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="media/images/fig_view_side_standoff.png" alt="Side view showing Station_Sensor aligned with module centroid across efficientConveyor" width="100%" />
+      <br />
+      <em>(c) Side view: Station_Sensor (-X beam) aligned with module centroid across efficientConveyor.</em>
+    </td>
+    <td align="center" width="50%">
+      <img src="media/images/fig_view_top_dispense.png" alt="Top-down view of closed 355.0 x 151.0 mm dispensing path alignment" width="100%" />
+      <br />
+      <em>(d) Top-down view: closed 355.0 × 151.0 mm (1,012.0 mm perimeter) dispensing path alignment.</em>
     </td>
   </tr>
 </table>
+
+<p align="center">
+  <img src="media/images/figB_2a_dispensing_bead_closeup.png" alt="6.0 mm blue sealant bead deposition at 5.0 mm standoff" width="65%" />
+  <br />
+  <em>Close-up: 6.0 mm blue sealant bead deposition at 5.0 mm standoff (Z = 250.0 mm).</em>
+</p>
+
+<details>
+<summary><strong>Expand CoppeliaSim Scene Hierarchy Tree</strong></summary>
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="media/images/figB_1a_scene_hierarchy_main.png" alt="CoppeliaSim main scene hierarchy tree" width="100%" />
+      <br />
+      <em>(a) Main workcell hierarchy (/IRB140, conveyor, and VDA 355 modules).</em>
+    </td>
+    <td align="center" width="50%">
+      <img src="media/images/figB_1b_scene_hierarchy_sensor.png" alt="CoppeliaSim optical sensor hierarchy" width="100%" />
+      <br />
+      <em>(b) Station_Sensor optical interlock hierarchy.</em>
+    </td>
+  </tr>
+</table>
+
+</details>
 
 ---
 
@@ -80,6 +120,23 @@ Module spacing is normalized in unit distance (`1.00 ud = 700.0 mm` nominal pitc
 | **2** | `Irregular` | `0.80 / 1.40 / 0.75 / 1.20 ud` | **5/5 complete** | [Scene](simulation/scenes/VDA355_Dispensing_IRB140_V4_Irregular.ttt) · [Telemetry](data/telemetry/VDA355_Conveyor_Log_Irregular.csv) · [Console](data/console_logs/Console_Log_Scenario2_Irregular.txt) |
 | **3** | `Abnormal_Small` | M3 at `0.58 ud` (`50 mm` gap) | **`JAM` halt** (safe Home lock) | [Scene](simulation/scenes/VDA355_Dispensing_IRB140_V4_Abnormal_Small.ttt) · [Telemetry](data/telemetry/VDA355_Conveyor_Log_Abnormal_Small.csv) · [Console](data/console_logs/Console_Log_Scenario3_Abnormal_Small.txt) |
 | **4** | `Abnormal_Large` | M3 at `2.01 ud` (`1,050 mm` gap) | **`EMPTY` halt** (safe Home lock) | [Scene](simulation/scenes/VDA355_Dispensing_IRB140_V4_Abnormal_Large.ttt) · [Telemetry](data/telemetry/VDA355_Conveyor_Log_Abnormal_Large.csv) · [Console](data/console_logs/Console_Log_Scenario4_Abnormal_Large.txt) |
+
+### Watchdog Fault-State Snapshots
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="media/images/figB_2b_watchdog_jam_halt.png" alt="Scenario 3 JAM halt at 0.58 ud with /IRB140 locked at Home" width="100%" />
+      <br />
+      <em>(a) Scenario 3 JAM halt (0.58 ud / 50 mm gap): conveyor stopped and /IRB140 locked at Home.</em>
+    </td>
+    <td align="center" width="50%">
+      <img src="media/images/fig_watchdog_empty_halt.png" alt="Scenario 4 EMPTY halt at 2.01 ud in STANDBY" width="100%" />
+      <br />
+      <em>(b) Scenario 4 EMPTY halt (2.01 ud / 1,050 mm gap): belt stopped automatically in STANDBY.</em>
+    </td>
+  </tr>
+</table>
 
 ### Animated Simulation Demos
 
@@ -165,28 +222,163 @@ Module spacing is normalized in unit distance (`1.00 ud = 700.0 mm` nominal pitc
 
 ---
 
-## 5. Verified Kinematics (Standard DH & CoppeliaSim V4 Reconciliation)
+## 5. Verified Kinematics: DH Parameters, Forward/Inverse Kinematics & MATLAB Validation
 
-### Standard Denavit–Hartenberg (DH) Parameters
+### 5.1 Denavit–Hartenberg (DH) Parameters & Coordinate Frames
 
-The analytical kinematic model of the ABB IRB 140 with the dispensing nozzle (`d6 = 215.0 mm`, comprising `65.0 mm` flange + `150.0 mm` nozzle) uses the following standard DH convention (`θ_2` offset = `-π/2`):
+The 6-DOF ABB IRB 140 kinematic chain is formulated using the **Standard Denavit–Hartenberg (DH)** convention, where each link frame $\{i\}$ is related to $\{i-1\}$ by four geometric parameters:
 
-| Joint $i$ | $\theta_i$ (rad) | $d_i$ (mm) | $a_i$ (mm) | $\alpha_i$ (rad) |
+- **$\theta_i$ (Joint angle):** Rotation about the $z_{i-1}$ axis from $x_{i-1}$ to $x_i$ (revolute joint variable).
+- **$d_i$ (Link offset):** Translation along the $z_{i-1}$ axis from the origin of $\{i-1\}$ to the intersection of $z_{i-1}$ with $x_i$.
+- **$a_i$ (Link length):** Distance along the $x_i$ axis from $z_{i-1}$ to $z_i$.
+- **$\alpha_i$ (Link twist):** Rotation about the $x_i$ axis from $z_{i-1}$ to $z_i$.
+
+<p align="center">
+  <img src="media/images/fig3_1_irb140_dh_frames.png" alt="Standard DH coordinate frame assignment for the ABB IRB 140 at zero calibration position" width="700" />
+  <br />
+  <em>Figure 3: Standard DH coordinate frame assignment for the ABB IRB 140 at zero calibration position (d6 = 215 mm; TCP at (665, 0, 712) mm). Crossed circles denote +Y joint axes directed into the XZ plane.</em>
+</p>
+
+#### Zero-Pose Coordinate Frame Origins
+
+| Coordinate Frame | Origin $(X, Y, Z)$ (mm) | Physical Location |
+| :--- | :---: | :--- |
+| **World `{W}` / Base `{0}`** | `(0, 0, 0)` | Robot base mounting plane |
+| **Frame `{1}`** | `(70, 0, 352)` | Shoulder pivot ($a_1 = 70$, $d_1 = 352$) |
+| **Frames `{2}` / `{3}`** | `(70, 0, 712)` | Elbow pivot ($z = d_1 + a_2 = 712$) |
+| **Frames `{4}` / `{5}`** | `(450, 0, 712)` | Spherical wrist center ($x = a_1 + d_4 = 450$) |
+| **Flange** | `(515, 0, 712)` | Tool mounting flange ($+65\text{ mm}$) |
+| **Frame `{6}` (TCP)** | `(665, 0, 712)` | Dispensing nozzle tip ($+150\text{ mm}$ nozzle; $d_6 = 215\text{ mm}$) |
+
+#### Standard DH Parameter Table
+
+| Joint $i$ | $\theta_i^{\text{DH}}$ (rad) | $d_i$ (mm) | $a_i$ (mm) | $\alpha_i$ (rad) |
 | :---: | :---: | :---: | :---: | :---: |
-| **1** | $q_1$ | `352.0` | `70.0` | $-\pi/2$ |
-| **2** | $q_2 - \pi/2$ | `0.0` | `360.0` | $0$ |
-| **3** | $q_3$ | `0.0` | `0.0` | $-\pi/2$ |
-| **4** | $q_4$ | `380.0` | `0.0` | $+\pi/2$ |
-| **5** | $q_5$ | `0.0` | `0.0` | $-\pi/2$ |
-| **6** | $q_6$ | `215.0` *(65 mm flange + 150 mm nozzle)* | `0.0` | $0$ |
+| **1** | $\theta_1$ | `352` | `70` | $-\pi/2$ |
+| **2** | $\theta_2 - \pi/2$ | `0` | `360` | $0$ |
+| **3** | $\theta_3$ | `0` | `0` | $-\pi/2$ |
+| **4** | $\theta_4$ | `380` | `0` | $+\pi/2$ |
+| **5** | $\theta_5$ | `0` | `0` | $-\pi/2$ |
+| **6** | $\theta_6$ | `215` *(65 mm flange + 150 mm nozzle)* | `0` | $0$ |
 
-### CoppeliaSim V4 Frame & Sign Reconciliation
+Each homogeneous link transformation $A_i$ and the full base-to-TCP kinematic chain $T_0^6$ follow:
 
-Cross-validation between MATLAB analytical IK/FK and the CoppeliaSim EDU V4 model confirms agreement within a maximum joint-angle difference of **`0.010 deg`** after accounting for the confirmed CoppeliaSim V4 scene conventions:
+$$A_i = \begin{bmatrix} \cos\theta_i^{\text{DH}} & -\sin\theta_i^{\text{DH}}\cos\alpha_i & \sin\theta_i^{\text{DH}}\sin\alpha_i & a_i\cos\theta_i^{\text{DH}} \\ \sin\theta_i^{\text{DH}} & \cos\theta_i^{\text{DH}}\cos\alpha_i & -\cos\theta_i^{\text{DH}}\sin\alpha_i & a_i\sin\theta_i^{\text{DH}} \\ 0 & \sin\alpha_i & \cos\alpha_i & d_i \\ 0 & 0 & 0 & 1 \end{bmatrix}, \qquad T_0^6 = A_1 A_2 A_3 A_4 A_5 A_6$$
+
+> One consistent Standard DH frame convention is maintained across the analytical equations below, the MATLAB verification script, and the CoppeliaSim V4 reconciliation mapping.
+
+---
+
+### 5.2 Forward Kinematics ($T_0^6$) & Worked Calculation
+
+Forward Kinematics (FK) evaluates the end-effector pose $(R_0^6, P_0^6)$ directly from the six joint angles $(\theta_1, \dots, \theta_6)$ by multiplying the positioning arm chain $T_0^3 = A_1 A_2 A_3$ and spherical wrist rotation $R_3^6 = R_3^4 R_4^5 R_5^6$.
+
+Using shorthand $c_i = \cos\theta_i$, $s_i = \sin\theta_i$, $c_{23} = \cos(\theta_2 + \theta_3)$, and $s_{23} = \sin(\theta_2 + \theta_3)$:
+
+$$T_0^3 = A_1 A_2 A_3 = \begin{bmatrix} c_1 s_{23} & s_1 & c_1 c_{23} & c_1(70 + 360 s_2) \\ s_1 s_{23} & -c_1 & s_1 c_{23} & s_1(70 + 360 s_2) \\ c_{23} & 0 & -s_{23} & 352 + 360 c_2 \\ 0 & 0 & 0 & 1 \end{bmatrix}$$
+
+$$R_3^6 = \begin{bmatrix} c_4 c_5 c_6 - s_4 s_6 & -c_4 c_5 s_6 - s_4 c_6 & -c_4 s_5 \\ s_4 c_5 c_6 + c_4 s_6 & -s_4 c_5 s_6 + c_4 c_6 & -s_4 s_5 \\ s_5 c_6 & -s_5 s_6 & c_5 \end{bmatrix}$$
+
+Extending $d_4 = 380\text{ mm}$ along $z_3$ yields the spherical wrist center $P_w$, and extending $d_6 = 215\text{ mm}$ along the tool axis $z_6$ yields the nozzle TCP position $P_0^6$:
+
+$$P_w = \begin{bmatrix} c_1(70 + 360 s_2 + 380 c_{23}) \\ s_1(70 + 360 s_2 + 380 c_{23}) \\ 352 + 360 c_2 - 380 s_{23} \end{bmatrix}, \qquad P_0^6 = P_w + 215\, R_0^6 \begin{bmatrix} 0 \\ 0 \\ 1 \end{bmatrix}$$
+
+<details>
+<summary><strong>Expand Individual Link Transformation Matrices (A₁–A₆)</strong></summary>
+
+$$A_1 = \begin{bmatrix} c_1 & 0 & -s_1 & 70 c_1 \\ s_1 & 0 & c_1 & 70 s_1 \\ 0 & -1 & 0 & 352 \\ 0 & 0 & 0 & 1 \end{bmatrix}, \qquad A_2 = \begin{bmatrix} s_2 & c_2 & 0 & 360 s_2 \\ -c_2 & s_2 & 0 & -360 c_2 \\ 0 & 0 & 1 & 0 \\ 0 & 0 & 0 & 1 \end{bmatrix}, \qquad A_3 = \begin{bmatrix} c_3 & 0 & -s_3 & 0 \\ s_3 & 0 & c_3 & 0 \\ 0 & -1 & 0 & 0 \\ 0 & 0 & 0 & 1 \end{bmatrix}$$
+
+$$A_4 = \begin{bmatrix} c_4 & 0 & s_4 & 0 \\ s_4 & 0 & -c_4 & 0 \\ 0 & 1 & 0 & 380 \\ 0 & 0 & 0 & 1 \end{bmatrix}, \qquad A_5 = \begin{bmatrix} c_5 & 0 & -s_5 & 0 \\ s_5 & 0 & c_5 & 0 \\ 0 & -1 & 0 & 0 \\ 0 & 0 & 0 & 1 \end{bmatrix}, \qquad A_6 = \begin{bmatrix} c_6 & -s_6 & 0 & 0 \\ s_6 & c_6 & 0 & 0 \\ 0 & 0 & 1 & 215 \\ 0 & 0 & 0 & 1 \end{bmatrix}$$
+
+</details>
+
+#### Worked FK Example (Module 1, Corner 1)
+
+| $\theta_1$ | $\theta_2$ | $\theta_3$ | $\theta_4$ | $\theta_5$ | $\theta_6$ | Sum Check |
+| :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| `-23.366°` | `15.057°` | `23.075°` | `0.000°` | `51.868°` | `-23.366°` | $\theta_2 + \theta_3 = 38.132^\circ$, $\theta_2 + \theta_3 + \theta_5 = 90.000^\circ$ |
+
+Because $\theta_4 = 0^\circ$ and $\theta_2 + \theta_3 + \theta_5 = 90^\circ$, the nozzle points strictly vertically downward with tool approach vector $R_0^6[0, 0, 1]^T = [0, 0, -1]^T$. Substituting into $P_w$ and $P_0^6$:
+
+1. **Radial wrist reach:** $70 + 360\sin(15.057^\circ) + 380\cos(38.132^\circ) = 70 + 93.52 + 298.90 = 462.42\text{ mm}$
+2. **Wrist center $(P_{wx}, P_{wy})$:** $P_{wx} = 462.42\cos(-23.366^\circ) = 424.50\text{ mm}$, $P_{wy} = 462.42\sin(-23.366^\circ) = -183.40\text{ mm}$
+3. **Wrist elevation $P_{wz}$:** $P_{wz} = 352 + 360\cos(15.057^\circ) - 380\sin(38.132^\circ) = 352 + 347.64 - 234.64 = 465.00\text{ mm}$
+4. **Nozzle TCP position ($215\text{ mm}$ downward tool offset):**
+
+$$P_0^6 = (424.50,\; -183.40,\; 465.00 - 215.00) = (424.5,\; -183.4,\; 250.0)\text{ mm}$$
+
+This reproduces target Corner 1 to double-precision floating-point accuracy (`8.04e-14 mm` residual in MATLAB).
+
+---
+
+### 5.3 Decoupled Inverse Kinematics & Worked Calculation
+
+Because the last three joint axes ($z_3, z_4, z_5$) intersect at the spherical wrist center $P_w$, Inverse Kinematics (IK) decouples analytically into a **3-DOF position sub-problem** (Joints 1–3) and a **3-DOF orientation sub-problem** (Joints 4–6) for the fixed downward nozzle orientation $R_0^6 = \operatorname{diag}(1, -1, -1)$.
+
+**Position Sub-Problem (Joints 1–3):**
+
+$$P_w = P_0^6 - 215 \begin{bmatrix} 0 \\ 0 \\ -1 \end{bmatrix}, \qquad \theta_1 = \operatorname{atan2}(P_{wy}, P_{wx})$$
+
+$$r = \sqrt{P_{wx}^2 + P_{wy}^2} - 70, \qquad s = P_{wz} - 352$$
+
+$$\cos\beta = \frac{r^2 + s^2 - 360^2 - 380^2}{2(360)(380)}, \qquad \theta_3 = \beta - 90^\circ$$
+
+$$\theta_2 = \operatorname{atan2}(r, s) - \operatorname{atan2}\!\left(380\sin\beta,\; 360 + 380\cos\beta\right)$$
+
+**Orientation Sub-Problem (Joints 4–6):**
+
+$$M = R_3^6 = (R_0^3)^T R_0^6$$
+
+For the strictly vertical downward dispensing orientation $R_0^6 = \operatorname{diag}(1, -1, -1)$, the spherical wrist solution simplifies directly to:
+
+$$\theta_4 = 0^\circ, \qquad \theta_5 = 90^\circ - \theta_2 - \theta_3, \qquad \theta_6 = \theta_1$$
+
+#### Worked IK Example (Module 1, Corner 1 Target `(424.5, -183.4, 250.0) mm`)
+
+| Step | Result |
+| :--- | :--- |
+| Wrist center $P_w = P_0^6 - 215[0, 0, -1]^T$ | `(424.5, -183.4, 465.0) mm` |
+| Base yaw $\theta_1 = \operatorname{atan2}(-183.4, 424.5)$ | `-23.366°` |
+| Planar reach $r$ and elevation $s$ | `r = 392.42 mm`, `s = 113.00 mm` |
+| Elbow angle $\cos\beta = -0.3919$ (positive elbow-up root) | `β = 113.075°`, `θ3 = 23.075°` |
+| Shoulder pitch $\theta_2 = 73.936^\circ - 58.879^\circ$ | `15.057°` |
+| Spherical wrist ($\theta_4, \theta_5, \theta_6$) | `θ4 = 0.000°`, `θ5 = 51.868°`, `θ6 = -23.366°` |
+
+Selecting the positive elbow-up root of $\beta$ keeps all four VDA 355 perimeter corners comfortably inside the ABB IRB 140 joint limits and well clear of the $\theta_5 = 0^\circ$ wrist singularity.
+
+---
+
+### 5.4 MATLAB Verification & CoppeliaSim V4 Reconciliation
+
+#### Analytical IK Results (Base at World Origin, `d6 = 215.0 mm`)
+
+| Waypoint | Target $(X, Y, Z)$ (mm) | $\theta_1$ (°) | $\theta_2$ (°) | $\theta_3$ (°) | $\theta_4$ (°) | $\theta_5$ (°) | $\theta_6$ (°) | FK Position Residual |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Corner 1** | `(424.5, -183.4, 250.0)` | `-23.37` | `15.06` | `23.08` | `0.00` | `51.87` | `-23.37` | `8.04e-14 mm` |
+| **Corner 2** | `(575.5, -183.4, 250.0)` | `-17.68` | `34.14` | `-5.02` | `0.00` | `60.88` | `-17.68` | `1.42e-13 mm` |
+| **Corner 3** | `(575.5, +171.6, 250.0)` | `+16.60` | `33.66` | `-4.24` | `0.00` | `60.58` | `+16.60` | `8.04e-14 mm` |
+| **Corner 4** | `(424.5, +171.6, 250.0)` | `+22.01` | `14.44` | `23.89` | `0.00` | `51.68` | `+22.01` | `5.68e-14 mm` |
+
+#### CoppeliaSim V4 Frame & Sign Reconciliation
+
+Cross-validation between MATLAB analytical IK/FK and the CoppeliaSim EDU V4 model confirms agreement within **`0.010°`** across all 24 joint values (4 corners × 6 joints) after applying the confirmed CoppeliaSim V4 scene conventions:
 
 - **`/IRB140` Root Frame:** Positioned at `(0.0, 0.0, 0.0) mm`.
 - **`J1` Axis Origin Offset:** Located at `(+69.0, 0.0, -77.1) mm` relative to `/IRB140`.
-- **Joint Pitch Sign Convention:** Inverted positive rotation signs on **`J2`**, **`J3`**, and **`J5`** relative to the standard DH convention.
+- **Joint Pitch Sign Convention:** Inverted positive rotation signs on **`J2`**, **`J3`**, and **`J5`** relative to the Standard DH convention.
+
+| Waypoint | MATLAB (Scene Convention) `[J1..J6]` (°) | CoppeliaSim V4 Log `[J1..J6]` (°) | Max $\lvert\Delta q\rvert$ |
+| :--- | :--- | :--- | :---: |
+| **Corner 1** | `[-27.289, +1.576, -28.128, 0.000, -63.448, -27.289]` | `[-27.29, +1.57, -28.13, 0.00, -63.44, -27.29]` | `0.008°` |
+| **Corner 2** | `[-19.905, -19.367, -3.822, 0.000, -66.811, -19.905]` | `[-19.91, -19.37, -3.82, 0.00, -66.81, -19.91]` | `0.005°` |
+| **Corner 3** | `[+18.716, -18.795, -4.587, 0.000, -66.618, +18.716]` | `[+18.71, -18.80, -4.58, 0.00, -66.62, +18.71]` | `0.007°` |
+| **Corner 4** | `[+25.767, +2.430, -28.951, 0.000, -63.480, +25.767]` | `[+25.76, +2.42, -28.95, 0.00, -63.48, +25.76]` | `0.010°` |
+
+<p align="center">
+  <img src="media/images/fig3_2_matlab_fk_ik_verification.png" alt="MATLAB Command Window output for analytical FK residuals and CoppeliaSim V4 joint-angle comparison" width="85%" />
+  <br />
+  <em>Figure 4: MATLAB Command Window output confirming 10⁻¹⁴–10⁻¹³ mm analytical FK residuals and 0.010° agreement with CoppeliaSim V4.</em>
+</p>
 
 **Verification Scripts & Logs:**
 - MATLAB analytical FK/IK verification script: [`kinematics_matlab/IRB140_FK_IK_Verification.m`](kinematics_matlab/IRB140_FK_IK_Verification.m)
@@ -235,12 +427,19 @@ kkmm4833-group-1-abb-irb140-vda355-dispensing/
 │   │   ├── Scenario4_Abnormal_Large_Front_CloseUp_2x.gif
 │   │   └── Scenario4_Abnormal_Large_Iso_CloseUp_2x.gif
 │   └── images/
+│       ├── fig3_1_irb140_dh_frames.png
+│       ├── fig3_2_matlab_fk_ik_verification.png
 │       ├── fig4_1_workcell_isometric.png
 │       ├── fig4_2_fsm_watchdog_architecture.png
 │       ├── figB_1a_scene_hierarchy_main.png
 │       ├── figB_1b_scene_hierarchy_sensor.png
 │       ├── figB_2a_dispensing_bead_closeup.png
-│       └── figB_2b_watchdog_jam_halt.png
+│       ├── figB_2b_watchdog_jam_halt.png
+│       ├── fig_view_front_standoff.png
+│       ├── fig_view_iso_standoff.png
+│       ├── fig_view_side_standoff.png
+│       ├── fig_view_top_dispense.png
+│       └── fig_watchdog_empty_halt.png
 └── simulation/
     ├── scenes/
     │   ├── VDA355_Dispensing_IRB140_V4_Abnormal_Large.ttt

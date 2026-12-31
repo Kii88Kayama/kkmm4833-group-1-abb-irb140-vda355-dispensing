@@ -15,3 +15,6 @@ __pycache__/
 *.pyc
 .venv/
 *.asv
+
+# CoppeliaSim runtime auto-generated CSV inside scenes/
+simulation/scenes/VDA355_Conveyor_Log.csv
