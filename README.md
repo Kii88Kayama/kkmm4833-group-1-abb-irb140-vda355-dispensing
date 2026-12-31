@@ -252,7 +252,7 @@ The 6-DOF ABB IRB 140 kinematic chain is formulated using the **Standard Denavit
 
 #### Standard DH Parameter Table
 
-| Joint $i$ | $\theta_i^{\text{DH}}$ (rad) | $d_i$ (mm) | $a_i$ (mm) | $\alpha_i$ (rad) |
+| Joint $i$ | $\theta_i^{\mathrm{DH}}$ (rad) | $d_i$ (mm) | $a_i$ (mm) | $\alpha_i$ (rad) |
 | :---: | :---: | :---: | :---: | :---: |
 | **1** | $\theta_1$ | `352` | `70` | $-\pi/2$ |
 | **2** | $\theta_2 - \pi/2$ | `0` | `360` | $0$ |
@@ -263,7 +263,21 @@ The 6-DOF ABB IRB 140 kinematic chain is formulated using the **Standard Denavit
 
 Each homogeneous link transformation $A_i$ and the full base-to-TCP kinematic chain $T_0^6$ follow:
 
-$$A_i = \begin{bmatrix} \cos\theta_i^{\text{DH}} & -\sin\theta_i^{\text{DH}}\cos\alpha_i & \sin\theta_i^{\text{DH}}\sin\alpha_i & a_i\cos\theta_i^{\text{DH}} \\ \sin\theta_i^{\text{DH}} & \cos\theta_i^{\text{DH}}\cos\alpha_i & -\cos\theta_i^{\text{DH}}\sin\alpha_i & a_i\sin\theta_i^{\text{DH}} \\ 0 & \sin\alpha_i & \cos\alpha_i & d_i \\ 0 & 0 & 0 & 1 \end{bmatrix}, \qquad T_0^6 = A_1 A_2 A_3 A_4 A_5 A_6$$
+```math
+A_i = \begin{bmatrix}
+\cos\theta_i^{\mathrm{DH}} & -\sin\theta_i^{\mathrm{DH}}\cos\alpha_i & \sin\theta_i^{\mathrm{DH}}\sin\alpha_i & a_i\cos\theta_i^{\mathrm{DH}} \\
+\sin\theta_i^{\mathrm{DH}} & \cos\theta_i^{\mathrm{DH}}\cos\alpha_i & -\cos\theta_i^{\mathrm{DH}}\sin\alpha_i & a_i\sin\theta_i^{\mathrm{DH}} \\
+0 & \sin\alpha_i & \cos\alpha_i & d_i \\
+0 & 0 & 0 & 1
+\end{bmatrix}
+```
+
+```math
+T_0^6 = A_1 A_2 A_3 A_4 A_5 A_6 = \begin{bmatrix}
+R_0^6 & P_0^6 \\
+0 & 1
+\end{bmatrix}
+```
 
 > One consistent Standard DH frame convention is maintained across the analytical equations below, the MATLAB verification script, and the CoppeliaSim V4 reconciliation mapping.
 
@@ -275,20 +289,89 @@ Forward Kinematics (FK) evaluates the end-effector pose $(R_0^6, P_0^6)$ directl
 
 Using shorthand $c_i = \cos\theta_i$, $s_i = \sin\theta_i$, $c_{23} = \cos(\theta_2 + \theta_3)$, and $s_{23} = \sin(\theta_2 + \theta_3)$:
 
-$$T_0^3 = A_1 A_2 A_3 = \begin{bmatrix} c_1 s_{23} & s_1 & c_1 c_{23} & c_1(70 + 360 s_2) \\ s_1 s_{23} & -c_1 & s_1 c_{23} & s_1(70 + 360 s_2) \\ c_{23} & 0 & -s_{23} & 352 + 360 c_2 \\ 0 & 0 & 0 & 1 \end{bmatrix}$$
+```math
+T_0^3 = A_1 A_2 A_3 = \begin{bmatrix}
+c_1 s_{23} & s_1 & c_1 c_{23} & c_1(70 + 360 s_2) \\
+s_1 s_{23} & -c_1 & s_1 c_{23} & s_1(70 + 360 s_2) \\
+c_{23} & 0 & -s_{23} & 352 + 360 c_2 \\
+0 & 0 & 0 & 1
+\end{bmatrix}
+```
 
-$$R_3^6 = \begin{bmatrix} c_4 c_5 c_6 - s_4 s_6 & -c_4 c_5 s_6 - s_4 c_6 & -c_4 s_5 \\ s_4 c_5 c_6 + c_4 s_6 & -s_4 c_5 s_6 + c_4 c_6 & -s_4 s_5 \\ s_5 c_6 & -s_5 s_6 & c_5 \end{bmatrix}$$
+```math
+R_3^6 = \begin{bmatrix}
+c_4 c_5 c_6 - s_4 s_6 & -c_4 c_5 s_6 - s_4 c_6 & -c_4 s_5 \\
+s_4 c_5 c_6 + c_4 s_6 & -s_4 c_5 s_6 + c_4 c_6 & -s_4 s_5 \\
+s_5 c_6 & -s_5 s_6 & c_5
+\end{bmatrix}
+```
 
 Extending $d_4 = 380\text{ mm}$ along $z_3$ yields the spherical wrist center $P_w$, and extending $d_6 = 215\text{ mm}$ along the tool axis $z_6$ yields the nozzle TCP position $P_0^6$:
 
-$$P_w = \begin{bmatrix} c_1(70 + 360 s_2 + 380 c_{23}) \\ s_1(70 + 360 s_2 + 380 c_{23}) \\ 352 + 360 c_2 - 380 s_{23} \end{bmatrix}, \qquad P_0^6 = P_w + 215\, R_0^6 \begin{bmatrix} 0 \\ 0 \\ 1 \end{bmatrix}$$
+```math
+P_w = \begin{bmatrix}
+c_1(70 + 360 s_2 + 380 c_{23}) \\
+s_1(70 + 360 s_2 + 380 c_{23}) \\
+352 + 360 c_2 - 380 s_{23}
+\end{bmatrix},
+\qquad
+P_0^6 = P_w + 215\, R_0^6 \begin{bmatrix}
+0 \\
+0 \\
+1
+\end{bmatrix}
+```
 
 <details>
 <summary><strong>Expand Individual Link Transformation Matrices (A₁–A₆)</strong></summary>
 
-$$A_1 = \begin{bmatrix} c_1 & 0 & -s_1 & 70 c_1 \\ s_1 & 0 & c_1 & 70 s_1 \\ 0 & -1 & 0 & 352 \\ 0 & 0 & 0 & 1 \end{bmatrix}, \qquad A_2 = \begin{bmatrix} s_2 & c_2 & 0 & 360 s_2 \\ -c_2 & s_2 & 0 & -360 c_2 \\ 0 & 0 & 1 & 0 \\ 0 & 0 & 0 & 1 \end{bmatrix}, \qquad A_3 = \begin{bmatrix} c_3 & 0 & -s_3 & 0 \\ s_3 & 0 & c_3 & 0 \\ 0 & -1 & 0 & 0 \\ 0 & 0 & 0 & 1 \end{bmatrix}$$
+```math
+A_1 = \begin{bmatrix}
+c_1 & 0 & -s_1 & 70 c_1 \\
+s_1 & 0 & c_1 & 70 s_1 \\
+0 & -1 & 0 & 352 \\
+0 & 0 & 0 & 1
+\end{bmatrix},
+\qquad
+A_2 = \begin{bmatrix}
+s_2 & c_2 & 0 & 360 s_2 \\
+-c_2 & s_2 & 0 & -360 c_2 \\
+0 & 0 & 1 & 0 \\
+0 & 0 & 0 & 1
+\end{bmatrix}
+```
 
-$$A_4 = \begin{bmatrix} c_4 & 0 & s_4 & 0 \\ s_4 & 0 & -c_4 & 0 \\ 0 & 1 & 0 & 380 \\ 0 & 0 & 0 & 1 \end{bmatrix}, \qquad A_5 = \begin{bmatrix} c_5 & 0 & -s_5 & 0 \\ s_5 & 0 & c_5 & 0 \\ 0 & -1 & 0 & 0 \\ 0 & 0 & 0 & 1 \end{bmatrix}, \qquad A_6 = \begin{bmatrix} c_6 & -s_6 & 0 & 0 \\ s_6 & c_6 & 0 & 0 \\ 0 & 0 & 1 & 215 \\ 0 & 0 & 0 & 1 \end{bmatrix}$$
+```math
+A_3 = \begin{bmatrix}
+c_3 & 0 & -s_3 & 0 \\
+s_3 & 0 & c_3 & 0 \\
+0 & -1 & 0 & 0 \\
+0 & 0 & 0 & 1
+\end{bmatrix},
+\qquad
+A_4 = \begin{bmatrix}
+c_4 & 0 & s_4 & 0 \\
+s_4 & 0 & -c_4 & 0 \\
+0 & 1 & 0 & 380 \\
+0 & 0 & 0 & 1
+\end{bmatrix}
+```
+
+```math
+A_5 = \begin{bmatrix}
+c_5 & 0 & -s_5 & 0 \\
+s_5 & 0 & c_5 & 0 \\
+0 & -1 & 0 & 0 \\
+0 & 0 & 0 & 1
+\end{bmatrix},
+\qquad
+A_6 = \begin{bmatrix}
+c_6 & -s_6 & 0 & 0 \\
+s_6 & c_6 & 0 & 0 \\
+0 & 0 & 1 & 215 \\
+0 & 0 & 0 & 1
+\end{bmatrix}
+```
 
 </details>
 
@@ -305,7 +388,9 @@ Because $\theta_4 = 0^\circ$ and $\theta_2 + \theta_3 + \theta_5 = 90^\circ$, th
 3. **Wrist elevation $P_{wz}$:** $P_{wz} = 352 + 360\cos(15.057^\circ) - 380\sin(38.132^\circ) = 352 + 347.64 - 234.64 = 465.00\text{ mm}$
 4. **Nozzle TCP position ($215\text{ mm}$ downward tool offset):**
 
-$$P_0^6 = (424.50,\; -183.40,\; 465.00 - 215.00) = (424.5,\; -183.4,\; 250.0)\text{ mm}$$
+```math
+P_0^6 = (424.50,\; -183.40,\; 465.00 - 215.00) = (424.5,\; -183.4,\; 250.0)\ \mathrm{mm}
+```
 
 This reproduces target Corner 1 to double-precision floating-point accuracy (`8.04e-14 mm` residual in MATLAB).
 
@@ -313,32 +398,58 @@ This reproduces target Corner 1 to double-precision floating-point accuracy (`8.
 
 ### 5.3 Decoupled Inverse Kinematics & Worked Calculation
 
-Because the last three joint axes ($z_3, z_4, z_5$) intersect at the spherical wrist center $P_w$, Inverse Kinematics (IK) decouples analytically into a **3-DOF position sub-problem** (Joints 1–3) and a **3-DOF orientation sub-problem** (Joints 4–6) for the fixed downward nozzle orientation $R_0^6 = \operatorname{diag}(1, -1, -1)$.
+Because the last three joint axes ($z_3, z_4, z_5$) intersect at the spherical wrist center $P_w$, Inverse Kinematics (IK) decouples analytically into a **3-DOF position sub-problem** (Joints 1–3) and a **3-DOF orientation sub-problem** (Joints 4–6) for the fixed downward nozzle orientation:
+
+```math
+R_0^6 = \begin{bmatrix}
+1 & 0 & 0 \\
+0 & -1 & 0 \\
+0 & 0 & -1
+\end{bmatrix}
+```
 
 **Position Sub-Problem (Joints 1–3):**
 
-$$P_w = P_0^6 - 215 \begin{bmatrix} 0 \\ 0 \\ -1 \end{bmatrix}, \qquad \theta_1 = \operatorname{atan2}(P_{wy}, P_{wx})$$
+```math
+P_w = P_0^6 - 215 \begin{bmatrix}
+0 \\
+0 \\
+-1
+\end{bmatrix},
+\qquad
+\theta_1 = \mathrm{atan2}(P_{wy}, P_{wx})
+```
 
-$$r = \sqrt{P_{wx}^2 + P_{wy}^2} - 70, \qquad s = P_{wz} - 352$$
+```math
+r = \sqrt{P_{wx}^2 + P_{wy}^2} - 70, \qquad s = P_{wz} - 352
+```
 
-$$\cos\beta = \frac{r^2 + s^2 - 360^2 - 380^2}{2(360)(380)}, \qquad \theta_3 = \beta - 90^\circ$$
+```math
+\cos\beta = \frac{r^2 + s^2 - 360^2 - 380^2}{2(360)(380)}, \qquad \theta_3 = \beta - 90^\circ
+```
 
-$$\theta_2 = \operatorname{atan2}(r, s) - \operatorname{atan2}\!\left(380\sin\beta,\; 360 + 380\cos\beta\right)$$
+```math
+\theta_2 = \mathrm{atan2}(r, s) - \mathrm{atan2}(380\sin\beta,\ 360 + 380\cos\beta)
+```
 
 **Orientation Sub-Problem (Joints 4–6):**
 
-$$M = R_3^6 = (R_0^3)^T R_0^6$$
+```math
+M = R_3^6 = (R_0^3)^T R_0^6
+```
 
-For the strictly vertical downward dispensing orientation $R_0^6 = \operatorname{diag}(1, -1, -1)$, the spherical wrist solution simplifies directly to:
+For the strictly vertical downward dispensing orientation $R_0^6 = \mathrm{diag}(1, -1, -1)$, the spherical wrist solution simplifies directly to:
 
-$$\theta_4 = 0^\circ, \qquad \theta_5 = 90^\circ - \theta_2 - \theta_3, \qquad \theta_6 = \theta_1$$
+```math
+\theta_4 = 0^\circ, \qquad \theta_5 = 90^\circ - \theta_2 - \theta_3, \qquad \theta_6 = \theta_1
+```
 
 #### Worked IK Example (Module 1, Corner 1 Target `(424.5, -183.4, 250.0) mm`)
 
 | Step | Result |
 | :--- | :--- |
 | Wrist center $P_w = P_0^6 - 215[0, 0, -1]^T$ | `(424.5, -183.4, 465.0) mm` |
-| Base yaw $\theta_1 = \operatorname{atan2}(-183.4, 424.5)$ | `-23.366°` |
+| Base yaw $\theta_1 = \mathrm{atan2}(-183.4, 424.5)$ | `-23.366°` |
 | Planar reach $r$ and elevation $s$ | `r = 392.42 mm`, `s = 113.00 mm` |
 | Elbow angle $\cos\beta = -0.3919$ (positive elbow-up root) | `β = 113.075°`, `θ3 = 23.075°` |
 | Shoulder pitch $\theta_2 = 73.936^\circ - 58.879^\circ$ | `15.057°` |
