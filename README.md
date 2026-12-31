@@ -20,7 +20,7 @@ This repository contains the CoppeliaSim EDU simulation scenes, closed-loop Lua 
   <em>Figure 1: Isometric view of the CoppeliaSim EDU VDA 355 adhesive dispensing cell.</em>
 </p>
 
-> **Note:** Animated simulation GIF demos (Scenarios 1–4) and full 1.0x real-time video walkthroughs will be added in the next update.
+> **Note:** Animated 2.0x simulation GIF demos for Scenarios 1–4 are embedded in [Section 4 (Animated Simulation Demos)](#animated-simulation-demos). Full 1.0x/2.0x MP4 walkthroughs are archived locally and on Google Drive.
 
 ---
 
@@ -81,14 +81,87 @@ Module spacing is normalized in unit distance (`1.00 ud = 700.0 mm` nominal pitc
 | **3** | `Abnormal_Small` | M3 at `0.58 ud` (`50 mm` gap) | **`JAM` halt** (safe Home lock) | [Scene](simulation/scenes/VDA355_Dispensing_IRB140_V4_Abnormal_Small.ttt) · [Telemetry](data/telemetry/VDA355_Conveyor_Log_Abnormal_Small.csv) · [Console](data/console_logs/Console_Log_Scenario3_Abnormal_Small.txt) |
 | **4** | `Abnormal_Large` | M3 at `2.01 ud` (`1,050 mm` gap) | **`EMPTY` halt** (safe Home lock) | [Scene](simulation/scenes/VDA355_Dispensing_IRB140_V4_Abnormal_Large.ttt) · [Telemetry](data/telemetry/VDA355_Conveyor_Log_Abnormal_Large.csv) · [Console](data/console_logs/Console_Log_Scenario4_Abnormal_Large.txt) |
 
-### Animated Demo Clips (Coming Soon)
+### Animated Simulation Demos
 
-| Scenario | Description | Target Directory | Status |
-| :---: | :--- | :--- | :---: |
-| **Scenario 1** | Standard `1.00 ud` 5-module batch | [`media/gifs/`](media/gifs/) | Coming Soon |
-| **Scenario 2** | Irregular `[0.75–1.40] ud` 5-module batch | [`media/gifs/`](media/gifs/) | Coming Soon |
-| **Scenario 3** | Abnormal Small (`0.58 ud`) `JAM` watchdog halt | [`media/gifs/`](media/gifs/) | Coming Soon |
-| **Scenario 4** | Abnormal Large (`2.01 ud`) `EMPTY` watchdog halt | [`media/gifs/`](media/gifs/) | Coming Soon |
+#### Scenario 1 — Standard (`1.00 ud`, 5/5 complete)
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="media/gifs/Scenario1_Standard_Iso_Full_2x.gif" alt="Scenario 1 Standard Isometric Full View (2.0x)" width="100%" />
+      <br />
+      <strong>Iso Full (2.0x)</strong>
+    </td>
+    <td align="center" width="50%">
+      <img src="media/gifs/Scenario1_Standard_Iso_CloseUp_2x.gif" alt="Scenario 1 Standard Isometric Close-Up (2.0x)" width="100%" />
+      <br />
+      <strong>Iso Close-Up (2.0x)</strong>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="media/gifs/Scenario1_Standard_Front_CloseUp_2x.gif" alt="Scenario 1 Standard Front Close-Up (2.0x)" width="100%" />
+      <br />
+      <strong>Front Close-Up (2.0x)</strong>
+    </td>
+    <td align="center" width="50%">
+      <img src="media/gifs/Scenario1_Standard_Top_CloseUp_2x.gif" alt="Scenario 1 Standard Top Close-Up (2.0x)" width="100%" />
+      <br />
+      <strong>Top Close-Up (2.0x)</strong>
+    </td>
+  </tr>
+</table>
+
+#### Scenario 2 — Irregular (`0.80 / 1.40 / 0.75 / 1.20 ud`, 5/5 complete)
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="media/gifs/Scenario2_Irregular_Iso_CloseUp_2x.gif" alt="Scenario 2 Irregular Isometric Close-Up (2.0x)" width="100%" />
+      <br />
+      <strong>Iso Close-Up (2.0x)</strong>
+    </td>
+    <td align="center" width="50%">
+      <img src="media/gifs/Scenario2_Irregular_Front_CloseUp_2x.gif" alt="Scenario 2 Irregular Front Close-Up (2.0x)" width="100%" />
+      <br />
+      <strong>Front Close-Up (2.0x)</strong>
+    </td>
+  </tr>
+</table>
+
+#### Scenario 3 — Abnormal_Small (M3 at `0.58 ud` / `50 mm` gap → `JAM` halt)
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="media/gifs/Scenario3_Abnormal_Small_Iso_CloseUp_2x.gif" alt="Scenario 3 Abnormal Small Isometric Close-Up JAM Halt (2.0x)" width="100%" />
+      <br />
+      <strong>Iso Close-Up — JAM Halt (2.0x)</strong>
+    </td>
+    <td align="center" width="50%">
+      <img src="media/gifs/Scenario3_Abnormal_Small_Front_CloseUp_2x.gif" alt="Scenario 3 Abnormal Small Front Close-Up JAM Halt (2.0x)" width="100%" />
+      <br />
+      <strong>Front Close-Up — JAM Halt (2.0x)</strong>
+    </td>
+  </tr>
+</table>
+
+#### Scenario 4 — Abnormal_Large (M3 at `2.01 ud` / `1,050 mm` gap → `EMPTY` halt)
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="media/gifs/Scenario4_Abnormal_Large_Iso_CloseUp_2x.gif" alt="Scenario 4 Abnormal Large Isometric Close-Up EMPTY Halt (2.0x)" width="100%" />
+      <br />
+      <strong>Iso Close-Up — EMPTY Halt (2.0x)</strong>
+    </td>
+    <td align="center" width="50%">
+      <img src="media/gifs/Scenario4_Abnormal_Large_Front_CloseUp_2x.gif" alt="Scenario 4 Abnormal Large Front Close-Up EMPTY Halt (2.0x)" width="100%" />
+      <br />
+      <strong>Front Close-Up — EMPTY Halt (2.0x)</strong>
+    </td>
+  </tr>
+</table>
 
 ---
 
@@ -151,7 +224,16 @@ kkmm4833-group-1-abb-irb140-vda355-dispensing/
 │       └── CoppeliaSim_IK_Output.txt
 ├── media/
 │   ├── gifs/
-│   │   └── .gitkeep
+│   │   ├── Scenario1_Standard_Front_CloseUp_2x.gif
+│   │   ├── Scenario1_Standard_Iso_CloseUp_2x.gif
+│   │   ├── Scenario1_Standard_Iso_Full_2x.gif
+│   │   ├── Scenario1_Standard_Top_CloseUp_2x.gif
+│   │   ├── Scenario2_Irregular_Front_CloseUp_2x.gif
+│   │   ├── Scenario2_Irregular_Iso_CloseUp_2x.gif
+│   │   ├── Scenario3_Abnormal_Small_Front_CloseUp_2x.gif
+│   │   ├── Scenario3_Abnormal_Small_Iso_CloseUp_2x.gif
+│   │   ├── Scenario4_Abnormal_Large_Front_CloseUp_2x.gif
+│   │   └── Scenario4_Abnormal_Large_Iso_CloseUp_2x.gif
 │   └── images/
 │       ├── fig4_1_workcell_isometric.png
 │       ├── fig4_2_fsm_watchdog_architecture.png
