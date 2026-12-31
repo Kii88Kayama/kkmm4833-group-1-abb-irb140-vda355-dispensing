@@ -20,11 +20,99 @@ This repository contains the CoppeliaSim EDU simulation scenes, closed-loop Lua 
   <em>Figure 1: Isometric view of the CoppeliaSim EDU VDA 355 adhesive dispensing cell.</em>
 </p>
 
-> **Note:** Animated 2.0x simulation GIF demos for Scenarios 1–4 are embedded in [Section 4 (Animated Simulation Demos)](#animated-simulation-demos). Full 1.0x/2.0x MP4 walkthroughs are archived locally and on Google Drive.
+> **Note:** Animated 2.0x simulation GIF demos for Scenarios 1–4 are embedded in [Section 6 (Multi-Scenario Safety Watchdog Validation)](#6-multi-scenario-safety-watchdog-validation). Full 1.0x/2.0x MP4 walkthroughs are archived locally and on Google Drive.
+
+### Declaration of AI Assistance
+
+> **Declaration of AI Assistance:** Gemini and Google Antigravity were used as engineering support tools during this project for Lua/MATLAB/Markdown documentation structuring, simulation debugging assistance, and repository organization. All kinematic derivations, CoppeliaSim scene parameters, control logic, and verification outputs were independently checked and validated by Group 1.
 
 ---
 
-## 2. Verified Performance & Kinematics Summary
+## 2. ABB IRB 140 Manipulator Specifications & Model
+
+The **ABB IRB 140** is a compact 6-DOF articulated industrial robot equipped with a 3-axis spherical wrist (`6 kg` payload, `810 mm` reach to Axis 5, `±0.03 mm` ISO 9283 position repeatability, and `IP67` protection rating). Its high rigidity, fast wrist reorientation, and compact pedestal footprint make it well suited for continuous-path precision adhesive dispensing, and it is natively supported in CoppeliaSim EDU.
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="media/images/fig_robot_iso_closeup.png" alt="Isometric view of ABB IRB 140 with 150.0 mm dispensing nozzle in CoppeliaSim EDU" width="100%" />
+      <br />
+      <em>(a) Isometric view: CoppeliaSim EDU 3D model of the ABB IRB 140 fitted with the 150.0 mm dispensing nozzle.</em>
+    </td>
+    <td align="center" width="50%">
+      <img src="media/images/fig_robot_annotated.png" alt="Annotated left-side profile of ABB IRB 140 showing Joints 1-6, links, wrist flange, and dispensing nozzle" width="100%" />
+      <br />
+      <em>(b) Annotated left-side profile: Joints 1–6, link lengths, 65.0 mm wrist flange, and 150.0 mm dispensing nozzle (d6 = 215.0 mm).</em>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="media/images/fig_robot_front_profile.png" alt="Front profile of ABB IRB 140 pedestal base, wrist flange, and vertical dispensing nozzle" width="100%" />
+      <br />
+      <em>(c) Front profile: pedestal base, wrist flange alignment, and vertical dispensing nozzle.</em>
+    </td>
+    <td align="center" width="50%">
+      <img src="media/images/fig_robot_side_profile_right.png" alt="Right-side profile of ABB IRB 140 showing drive housings, forearm geometry, and end-effector mount" width="100%" />
+      <br />
+      <em>(d) Right-side profile: opposing view of J2/J3 drive housings, forearm geometry, and end-effector mount.</em>
+    </td>
+  </tr>
+</table>
+
+<p align="center">
+  <em>Figure 2: Multi-view ABB IRB 140 manipulator showcase and annotated kinematic component breakdown (d6 = 215.0 mm).</em>
+</p>
+
+### Technical Specifications
+
+*Verified against the ABB IRB 140 datasheet and Product Specification (`3HAC041346-001`):*
+
+| Specification | Value |
+| :--- | :--- |
+| **Configuration** | 6-DOF articulated arm with 3-axis spherical wrist |
+| **Payload** | `6 kg` |
+| **Reach (to Axis 5)** | `810 mm` |
+| **Position Repeatability** | `±0.03 mm` (ISO 9283 test average) |
+| **Maximum TCP Velocity / Acceleration** | `2.5 m/s` / `20 m/s²` |
+| **Manipulator Mass** | `98 kg` |
+| **Protection Rating** | `IP67` (standard) |
+| **Verified Kinematic Link Dimensions** | `d1 = 352 mm`, `a1 = 70 mm`, `a2 = 360 mm`, `d4 = 380 mm`, Wrist Flange = `65 mm`, Dispensing Nozzle = `150 mm` → `d6 = 215 mm` |
+
+### 6-DOF Joint Architecture, Working Ranges & Maximum Speeds
+
+| Joint | Type | Kinematic Function | Working Range | Max Speed |
+| :---: | :---: | :--- | :---: | :---: |
+| **`J1`** | Revolute | Base yaw rotation around vertical pedestal | `+180° to −180°` | `200°/s` |
+| **`J2`** | Revolute | Shoulder pitch (positions upper arm `a2 = 360 mm`) | `+110° to −90°` | `200°/s` |
+| **`J3`** | Revolute | Elbow pitch (positions forearm `d4 = 380 mm`) | `+50° to −230°` | `260°/s` |
+| **`J4`** | Revolute | Forearm roll around link axis | `+200° to −200°` | `360°/s` |
+| **`J5`** | Revolute | Spherical wrist pitch (maintains 90° vertical nozzle) | `+115° to −115°` | `360°/s` |
+| **`J6`** | Revolute | Wrist / tool flange roll | `+400° to −400°` | `450°/s` |
+
+---
+
+## 3. Industrial Case Study, Manufacturing Process & Assembly Type
+
+In electric vehicle (EV) battery pack manufacturing, standardized **VDA 355** aluminum module enclosures (`355.0 × 151.0 × 108.0 mm`; top flange at `Z = 245.0 mm`) must receive a continuous, void-free `6.0 mm` waterproof sealant / structural adhesive bead around the entire `1,012.0 mm` perimeter flange prior to top-lid placement. Consistent bead geometry and standoff control are critical to achieving **IP67/IP68** environmental ingress protection against dust and moisture.
+
+- **Manufacturing Process — Discrete Manufacturing:** Individual standardized VDA 355 EV battery modules are fabricated, sealed as distinct units, and subsequently assembled into full traction battery packs in high-volume production.
+- **Automation Type — Programmable Automation:** The 6-DOF ABB IRB 140 executes software-defined continuous-path dispensing trajectories and configurable spacing watchdog tolerances, allowing rapid reprogramming for alternative battery module sizes or adhesive bead profiles without mechanical re-tooling.
+
+```text
+Module Housing Preparation & Surface Cleaning
+                     ↓
+Automated Perimeter Adhesive Dispensing (ABB IRB 140 — This Workcell)
+                     ↓
+Top-Lid Placement & Compression Sealing
+                     ↓
+Adhesive Curing & IP67/IP68 Leak Inspection
+```
+
+*Detailed manipulator configuration comparisons (IRB 140 vs. SCARA/Cartesian/Cobot), qualitative pros/cons, implementation challenges, and Industry 4.0 upgrades will be integrated in Commit 3 alongside Member 4's finalized sections.*
+
+---
+
+## 4. Verified Performance & Kinematics Summary
 
 | Metric / Parameter | Verified Value |
 | :--- | :--- |
@@ -37,12 +125,12 @@ This repository contains the CoppeliaSim EDU simulation scenes, closed-loop Lua 
 
 ---
 
-## 3. System Architecture & Closed-Loop Control
+## 5. System Architecture & Closed-Loop Control
 
 <p align="center">
   <img src="media/images/fig4_2_fsm_watchdog_architecture.png" alt="Closed-loop FSM and safety watchdog architecture" width="90%" />
   <br />
-  <em>Figure 2: Closed-loop 6-state finite state machine (FSM) and safety watchdog control architecture.</em>
+  <em>Figure 3: Closed-loop 6-state finite state machine (FSM) and safety watchdog control architecture.</em>
 </p>
 
 The closed-loop controller ([`simulation/scripts/CoppeliaSim_Overall_Lua_Script.lua`](simulation/scripts/CoppeliaSim_Overall_Lua_Script.lua)) orchestrates conveyor indexing, optical sensing, kinematic solving, and bead deposition through the following subsystems:
@@ -110,7 +198,7 @@ The closed-loop controller ([`simulation/scripts/CoppeliaSim_Overall_Lua_Script.
 
 ---
 
-## 4. Multi-Scenario Safety Watchdog Validation
+## 6. Multi-Scenario Safety Watchdog Validation
 
 Module spacing is normalized in unit distance (`1.00 ud = 700.0 mm` nominal pitch) with a verified valid operating window of **`[0.70, 1.60] ud`**. Spacing outside this window triggers an immediate safety watchdog halt and locks the manipulator at its safe Home pose.
 
@@ -222,9 +310,9 @@ Module spacing is normalized in unit distance (`1.00 ud = 700.0 mm` nominal pitc
 
 ---
 
-## 5. Verified Kinematics: DH Parameters, Forward/Inverse Kinematics & MATLAB Validation
+## 7. Verified Kinematics: DH Parameters, Forward/Inverse Kinematics & MATLAB Validation
 
-### 5.1 Denavit–Hartenberg (DH) Parameters & Coordinate Frames
+### 7.1 Denavit–Hartenberg (DH) Parameters & Coordinate Frames
 
 The 6-DOF ABB IRB 140 kinematic chain is formulated using the **Standard Denavit–Hartenberg (DH)** convention, where each link frame $\{i\}$ is related to $\{i-1\}$ by four geometric parameters:
 
@@ -236,7 +324,7 @@ The 6-DOF ABB IRB 140 kinematic chain is formulated using the **Standard Denavit
 <p align="center">
   <img src="media/images/fig3_1_irb140_dh_frames.png" alt="Standard DH coordinate frame assignment for the ABB IRB 140 at zero calibration position" width="700" />
   <br />
-  <em>Figure 3: Standard DH coordinate frame assignment for the ABB IRB 140 at zero calibration position (d6 = 215 mm; TCP at (665, 0, 712) mm). Crossed circles denote +Y joint axes directed into the XZ plane.</em>
+  <em>Figure 4: Standard DH coordinate frame assignment for the ABB IRB 140 at zero calibration position (d6 = 215 mm; TCP at (665, 0, 712) mm). Crossed circles denote +Y joint axes directed into the XZ plane.</em>
 </p>
 
 #### Zero-Pose Coordinate Frame Origins
@@ -283,7 +371,7 @@ R_0^6 & P_0^6 \\
 
 ---
 
-### 5.2 Forward Kinematics ($T_0^6$) & Worked Calculation
+### 7.2 Forward Kinematics ($T_0^6$) & Worked Calculation
 
 Forward Kinematics (FK) evaluates the end-effector pose $(R_0^6, P_0^6)$ directly from the six joint angles $(\theta_1, \dots, \theta_6)$ by multiplying the positioning arm chain $T_0^3 = A_1 A_2 A_3$ and spherical wrist rotation $R_3^6 = R_3^4 R_4^5 R_5^6$.
 
@@ -396,7 +484,7 @@ This reproduces target Corner 1 to double-precision floating-point accuracy (`8.
 
 ---
 
-### 5.3 Decoupled Inverse Kinematics & Worked Calculation
+### 7.3 Decoupled Inverse Kinematics & Worked Calculation
 
 Because the last three joint axes ($z_3, z_4, z_5$) intersect at the spherical wrist center $P_w$, Inverse Kinematics (IK) decouples analytically into a **3-DOF position sub-problem** (Joints 1–3) and a **3-DOF orientation sub-problem** (Joints 4–6) for the fixed downward nozzle orientation:
 
@@ -459,7 +547,7 @@ Selecting the positive elbow-up root of $\beta$ keeps all four VDA 355 perimeter
 
 ---
 
-### 5.4 MATLAB Verification & CoppeliaSim V4 Reconciliation
+### 7.4 MATLAB Verification & CoppeliaSim V4 Reconciliation
 
 #### Analytical IK Results (Base at World Origin, `d6 = 215.0 mm`)
 
@@ -488,7 +576,7 @@ Cross-validation between MATLAB analytical IK/FK and the CoppeliaSim EDU V4 mode
 <p align="center">
   <img src="media/images/fig3_2_matlab_fk_ik_verification.png" alt="MATLAB Command Window output for analytical FK residuals and CoppeliaSim V4 joint-angle comparison" width="85%" />
   <br />
-  <em>Figure 4: MATLAB Command Window output confirming 10⁻¹⁴–10⁻¹³ mm analytical FK residuals and 0.010° agreement with CoppeliaSim V4.</em>
+  <em>Figure 5: MATLAB Command Window output confirming 10⁻¹⁴–10⁻¹³ mm analytical FK residuals and 0.010° agreement with CoppeliaSim V4.</em>
 </p>
 
 **Verification Scripts & Logs:**
@@ -498,7 +586,7 @@ Cross-validation between MATLAB analytical IK/FK and the CoppeliaSim EDU V4 mode
 
 ---
 
-## 6. Repository Structure
+## 8. Repository Structure
 
 ```text
 kkmm4833-group-1-abb-irb140-vda355-dispensing/
@@ -546,6 +634,10 @@ kkmm4833-group-1-abb-irb140-vda355-dispensing/
 │       ├── figB_1b_scene_hierarchy_sensor.png
 │       ├── figB_2a_dispensing_bead_closeup.png
 │       ├── figB_2b_watchdog_jam_halt.png
+│       ├── fig_robot_annotated.png
+│       ├── fig_robot_front_profile.png
+│       ├── fig_robot_iso_closeup.png
+│       ├── fig_robot_side_profile_right.png
 │       ├── fig_view_front_standoff.png
 │       ├── fig_view_iso_standoff.png
 │       ├── fig_view_side_standoff.png
@@ -566,7 +658,7 @@ kkmm4833-group-1-abb-irb140-vda355-dispensing/
 
 ---
 
-## 7. How to Run & Reproduce
+## 9. How to Run & Reproduce
 
 1. **CoppeliaSim EDU Simulation:**
    - Open any scenario scene file in [`simulation/scenes/`](simulation/scenes/) using **CoppeliaSim EDU** (e.g., `VDA355_Dispensing_IRB140_V4_Standard.ttt`).
@@ -581,7 +673,7 @@ kkmm4833-group-1-abb-irb140-vda355-dispensing/
 
 ---
 
-## 8. Group 1 Roster & Contributions
+## 10. Group 1 Roster & Contributions
 
 | Name | Matric No. | Role & Contributions |
 | :--- | :---: | :--- |
