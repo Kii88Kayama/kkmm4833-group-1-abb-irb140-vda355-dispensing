@@ -1,0 +1,5 @@
+Scenario,Watchdog_Event,Details,System_Response,Classification,Zero_Conveyor_Speed_Samples,Sensor_Zero_Samples,Final_Line_State,Final_Conveyor_Speed_mm_s
+Standard,EMPTY after final module,1.61 unit pitches (1130 mm),Conveyor stopped; robot held at Home,Normal batch completion,1461,308,STANDBY,0.0
+Irregular,EMPTY after final module,1.63 unit pitches (1140 mm),Conveyor stopped; robot held at Home,Batch completion,1465,319,STANDBY,0.0
+Abnormal Small,JAM,0.56 unit pitch; 40 mm gap,Conveyor and robot halted,Abnormal condition detected,600,102,STANDBY,0.0
+Abnormal Large,EMPTY,1.63 unit pitches (1140 mm),Conveyor stopped; robot held at Home,Abnormal empty-belt condition,600,194,STANDBY,0.0

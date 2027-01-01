@@ -24,7 +24,7 @@ This repository contains the CoppeliaSim EDU simulation scenes, closed-loop Lua 
 
 ### Declaration of AI Assistance
 
-> **Declaration of AI Assistance:** Gemini and Google Antigravity were used as engineering support tools during this project for Lua/MATLAB/Markdown documentation structuring, simulation debugging assistance, and repository organization. All kinematic derivations, CoppeliaSim scene parameters, control logic, and verification outputs were independently checked and validated by Group 1.
+> Gemini and Google Antigravity were used as engineering support tools during this project for Lua/MATLAB/Markdown documentation structuring, simulation debugging assistance, and repository organization. All kinematic derivations, CoppeliaSim scene parameters, control logic, and verification outputs were independently checked and validated by Group 1.
 
 ---
 
@@ -586,14 +586,101 @@ Cross-validation between MATLAB analytical IK/FK and the CoppeliaSim EDU V4 mode
 
 ---
 
-## 8. Repository Structure
+## 8. Quantitative Telemetry Analysis (Python)
+
+Post-processing of the four CoppeliaSim telemetry logs (`data/telemetry/`) was performed across 16 Python scripts ([`analysis_python/scripts/`](analysis_python/scripts/)), producing 19 structured CSV summary tables ([`analysis_python/results_tables/`](analysis_python/results_tables/)) and 10 diagnostic plots ([`media/images/python_plots/`](media/images/python_plots/)).
+
+### 8.1 Production Performance, Cycle Consistency & Watchdog Summary
+
+| Scenario | Modules Processed | Active Batch Time (s) | Mean Dispense Duration (s) | Avg Takt Time (s/module) | Throughput (modules/hr) | Watchdog Event & Distance |
+| :--- | :---: | :---: | :---: | :---: | :---: | :--- |
+| **Standard** | `5` | `95.25` | `10.15` | `19.05` | `188.98` | `EMPTY` at `1.61 ud` (`1,130 mm`) — normal completion |
+| **Irregular** | `5` | `96.00` | `10.15` | `19.20` | `187.50` | `EMPTY` at `1.63 ud` (`1,140 mm`) — normal completion |
+| **Abnormal Small** | `2` | `36.60` | `10.15` | `18.30`* | `196.72`* | `JAM` at `0.56 ud` (`40 mm` gap) — safe halt |
+| **Abnormal Large** | `2` | `41.10` | `10.15` | `20.55`* | `175.18`* | `EMPTY` at `1.63 ud` (`1,140 mm`) — safe halt |
+
+*\*Short-batch caveat: `Abnormal Small` and `Abnormal Large` terminate after only 2 modules when the spacing watchdog triggers; their average takt time and extrapolated hourly throughput reflect truncated 2-module runs rather than steady-state 5-module production.*
+
+### 8.2 TCP Path Geometry, Standoff Accuracy & Speed Stability
+
+| Scenario | Modules Analysed | Mean X Width (mm) | Mean Y Length (mm) | Mean Z Height (mm) | Max $\lvert\Delta Z\rvert$ (mm) | Mean TCP Speed (mm/s) | Within `95–105%` of `100 mm/s` |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Standard** | `5` | `151.0010` | `355.0002` | `249.9999` | `0.001` | `98.97` | `98.53%` |
+| **Irregular** | `5` | `151.0008` | `355.0000` | `249.9999` | `0.001` | `98.97` | `98.53%` |
+| **Abnormal Small** | `2` | `151.0005` | `355.0000` | `249.9999` | `0.001` | `98.97` | `98.53%` |
+| **Abnormal Large** | `2` | `151.0005` | `355.0000` | `249.9999` | `0.001` | `98.97` | `98.53%` |
+
+- Nominal VDA 355 flange path (`151.0 × 355.0 mm` at `Z = 250.0 mm`) is held within `≤ 0.0010 mm` in X, `≤ 0.0002 mm` in Y, and `Max |ΔZ| = 0.001 mm` across every dispensed module.
+
+### 8.3 Joint Limit & Wrist-Singularity Verification (All 4 Scenarios)
+
+| Joint | Standard Min / Max (°) | Standard Range (°) | All-Scenario Envelope (°) | ABB IRB 140 Limits (°) | Status |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| **`J1`** | `-27.55` / `+26.51` | `54.06` | `-27.69` to `+26.51` | `-180` to `+180` | **PASS** |
+| **`J2`** | `-19.48` / `+9.03` | `28.51` | `-19.53` to `+9.03` | `-90` to `+110` | **PASS** |
+| **`J3`** | `-34.86` / `-3.68` | `31.18` | `-34.86` to `-3.61` | `-230` to `+50` | **PASS** |
+| **`J4`** | `0.00` / `0.00` | `0.00` | `0.00` to `0.00` | `-200` to `+200` | **PASS** |
+| **`J5`** | `-66.85` / `-63.42` | `3.42` | `-66.86` to `-63.42` | `-115` to `+115` | **PASS** |
+| **`J6`** | `-27.55` / `+26.51` | `54.06` | `-27.69` to `+26.51` | `-400` to `+400` | **PASS** |
+
+- Across all four scenarios, **`J4 = 0.00°`** identically, **`J6 = J1`** identically (confirming yaw cancellation for the fixed vertical nozzle), and **`J5`** remains within `[-66.86°, -63.42°]`, preserving a **`≥ 63.42°` margin** away from the `J5 = 0°` spherical wrist singularity.
+
+### 8.4 Selected Telemetry Diagnostic Plots
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="media/images/python_plots/02_Standard_TCP_Position.png" alt="Standard scenario TCP X, Y, Z position over time" width="100%" />
+      <br />
+      <em>(a) Standard TCP position vs. time: repeatable 5-module X/Y cycles and constant Z = 250.0 mm standoff during dispensing.</em>
+    </td>
+    <td align="center" width="50%">
+      <img src="media/images/python_plots/03_Standard_Dispensing_Trajectory.png" alt="Standard scenario X-Y dispensing trajectory across 5 modules" width="100%" />
+      <br />
+      <em>(b) Standard X–Y dispensing trajectory: slight top/bottom spread reflects dynamic (cx, cy) centering across 5 modules.</em>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="media/images/python_plots/05_Standard_TCP_Velocity.png" alt="Standard scenario TCP dispensing velocity over time" width="100%" />
+      <br />
+      <em>(c) Standard TCP velocity: steady 100.0 mm/s plateaus; diagonal drops bridge inter-module indexing gaps and 20 mm/s spikes are 50 ms end-of-edge remainders on the 151 mm sides.</em>
+    </td>
+    <td align="center" width="50%">
+      <img src="media/images/python_plots/09_Standard_Joint_Movement.png" alt="Standard scenario J1 to J6 joint angle trajectories over time" width="100%" />
+      <br />
+      <em>(d) Standard J1–J6 joint trajectories: smooth cyclic motion with J4 = 0° and J6 = J1 throughout all 5 modules.</em>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="media/images/python_plots/10_Joint_Range_Comparison.png" alt="Joint range comparison across all four scenarios" width="100%" />
+      <br />
+      <em>(e) Joint range comparison across all four scenarios: consistent angular envelopes well inside ABB IRB 140 limits.</em>
+    </td>
+    <td align="center" width="50%">
+      <img src="media/images/python_plots/13_Batch_Processing_Time.png" alt="Batch processing time comparison across all four scenarios" width="100%" />
+      <br />
+      <em>(f) Active batch processing time across scenarios: 95.25 s (Standard) and 96.00 s (Irregular) vs. early watchdog halts at 36.60 s and 41.10 s.</em>
+    </td>
+  </tr>
+</table>
+
+<p align="center">
+  <em>Figure 6: Selected Python telemetry diagnostic plots (four additional plots are archived in <a href="media/images/python_plots/"><code>media/images/python_plots/</code></a>).</em>
+</p>
+
+---
+
+## 9. Repository Structure
 
 ```text
 kkmm4833-group-1-abb-irb140-vda355-dispensing/
 ├── .gitignore
 ├── README.md
 ├── analysis_python/
-│   └── .gitkeep
+│   ├── results_tables/                # 19 summary & detail CSV tables (01–16)
+│   └── scripts/                       # 16 Python telemetry analysis scripts (01–16)
 ├── data/
 │   ├── console_logs/
 │   │   ├── Console_Log_Scenario1_Standard.txt
@@ -626,6 +713,7 @@ kkmm4833-group-1-abb-irb140-vda355-dispensing/
 │   │   ├── Scenario4_Abnormal_Large_Front_CloseUp_2x.gif
 │   │   └── Scenario4_Abnormal_Large_Iso_CloseUp_2x.gif
 │   └── images/
+│       ├── python_plots/              # 10 diagnostic PNG plots (02, 03, 05, 09, 10, 13–15)
 │       ├── fig3_1_irb140_dh_frames.png
 │       ├── fig3_2_matlab_fk_ik_verification.png
 │       ├── fig4_1_workcell_isometric.png
@@ -658,7 +746,7 @@ kkmm4833-group-1-abb-irb140-vda355-dispensing/
 
 ---
 
-## 9. How to Run & Reproduce
+## 10. How to Run & Reproduce
 
 1. **CoppeliaSim EDU Simulation:**
    - Open any scenario scene file in [`simulation/scenes/`](simulation/scenes/) using **CoppeliaSim EDU** (e.g., `VDA355_Dispensing_IRB140_V4_Standard.ttt`).
@@ -669,11 +757,12 @@ kkmm4833-group-1-abb-irb140-vda355-dispensing/
    - Open MATLAB and run [`kinematics_matlab/IRB140_FK_IK_Verification.m`](kinematics_matlab/IRB140_FK_IK_Verification.m) to reproduce the Module 1 corner FK residuals (`5.68e-14` to `1.42e-13 mm`, orientation error `≤ 2.29e-16`) and the CoppeliaSim V4 joint-angle comparison (`max difference = 0.010 deg`).
 
 3. **Python Telemetry Analysis:**
-   - *Pending Member 3 integration in [`analysis_python/`](analysis_python/).*
+   - Pre-generated CSV summary tables and diagnostic plots are available directly in [`analysis_python/results_tables/`](analysis_python/results_tables/) and [`media/images/python_plots/`](media/images/python_plots/).
+   - To re-run the 16 original scripts in [`analysis_python/scripts/`](analysis_python/scripts/) (requires `pandas` and `matplotlib`), copy the four telemetry CSVs from `data/telemetry/VDA355_Conveyor_Log_*.csv` into `analysis_python/CSV_Data/` as `Standard.csv`, `Irregular.csv`, `Abnormal_Small.csv`, and `Abnormal_Large.csv` (or update `CSV_DIR` and the filenames at the top of each script to point to `data/telemetry/`).
 
 ---
 
-## 10. Group 1 Roster & Contributions
+## 11. Group 1 Roster & Contributions
 
 | Name | Matric No. | Role & Contributions |
 | :--- | :---: | :--- |

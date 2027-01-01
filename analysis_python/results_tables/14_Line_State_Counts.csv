@@ -1,0 +1,25 @@
+Scenario,Line_State,Sample_Count
+Standard,DISPENSE,1414
+Standard,INDEX,396
+Standard,INFEED_START,71
+Standard,SETTLE,25
+Standard,STANDBY,20
+Standard,STARTUP_CHECK,1
+Irregular,DISPENSE,1418
+Irregular,INDEX,407
+Irregular,INFEED_START,71
+Irregular,SETTLE,25
+Irregular,STANDBY,20
+Irregular,STARTUP_CHECK,1
+Abnormal Small,DISPENSE,568
+Abnormal Small,INDEX,84
+Abnormal Small,INFEED_START,71
+Abnormal Small,STANDBY,20
+Abnormal Small,SETTLE,10
+Abnormal Small,STARTUP_CHECK,1
+Abnormal Large,DISPENSE,568
+Abnormal Large,INDEX,174
+Abnormal Large,INFEED_START,71
+Abnormal Large,STANDBY,20
+Abnormal Large,SETTLE,10
+Abnormal Large,STARTUP_CHECK,1

@@ -1,0 +1,5 @@
+Scenario,Rows,Columns,Missing Values,Time Columns
+Standard,1927,16,0,Time_s
+Irregular,1942,16,0,Time_s
+Abnormal Small,754,16,0,Time_s
+Abnormal Large,844,16,0,Time_s

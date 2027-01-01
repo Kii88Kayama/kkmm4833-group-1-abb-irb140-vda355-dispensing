@@ -1,0 +1,25 @@
+Scenario,Joint,Minimum_Position_deg,Maximum_Position_deg,Lower_Limit_deg,Upper_Limit_deg,Lower_Clearance_deg,Upper_Clearance_deg,Minimum_Clearance_deg,Within_Limits
+Standard,Joint1_deg,-27.5536,26.5069,-180,180,152.4464,153.4931,152.4464,True
+Standard,Joint2_deg,-19.4772,9.0322,-90,110,70.5228,100.9678,70.5228,True
+Standard,Joint3_deg,-34.8601,-3.6767,-230,50,195.1399,53.6767,53.6767,True
+Standard,Joint4_deg,-0.0,-0.0,-200,200,200.0,200.0,200.0,True
+Standard,Joint5_deg,-66.846,-63.4218,-115,115,48.153999999999996,178.4218,48.153999999999996,True
+Standard,Joint6_deg,-27.5536,26.5069,-400,400,372.4464,373.4931,372.4464,True
+Irregular,Joint1_deg,-27.6874,26.2814,-180,180,152.3126,153.7186,152.3126,True
+Irregular,Joint2_deg,-19.5275,9.034,-90,110,70.4725,100.966,70.4725,True
+Irregular,Joint3_deg,-34.8616,-3.6091,-230,50,195.1384,53.6091,53.6091,True
+Irregular,Joint4_deg,-0.0,-0.0,-200,200,200.0,200.0,200.0,True
+Irregular,Joint5_deg,-66.8633,-63.4218,-115,115,48.136700000000005,178.4218,48.136700000000005,True
+Irregular,Joint6_deg,-27.6874,26.2814,-400,400,372.3126,373.7186,372.3126,True
+Abnormal Small,Joint1_deg,-27.3997,25.7598,-180,180,152.6003,154.24020000000002,152.6003,True
+Abnormal Small,Joint2_deg,-19.4129,9.0323,-90,110,70.58709999999999,100.96770000000001,70.58709999999999,True
+Abnormal Small,Joint3_deg,-34.8602,-3.7631,-230,50,195.1398,53.7631,53.7631,True
+Abnormal Small,Joint4_deg,-0.0,-0.0,-200,200,200.0,200.0,200.0,True
+Abnormal Small,Joint5_deg,-66.824,-63.4219,-115,115,48.176,178.4219,48.176,True
+Abnormal Small,Joint6_deg,-27.3997,25.7598,-400,400,372.6003,374.2402,372.6003,True
+Abnormal Large,Joint1_deg,-27.4046,25.7598,-180,180,152.5954,154.24020000000002,152.5954,True
+Abnormal Large,Joint2_deg,-19.416,9.0316,-90,110,70.584,100.9684,70.584,True
+Abnormal Large,Joint3_deg,-34.8597,-3.759,-230,50,195.1403,53.759,53.759,True
+Abnormal Large,Joint4_deg,-0.0,-0.0,-200,200,200.0,200.0,200.0,True
+Abnormal Large,Joint5_deg,-66.825,-63.4219,-115,115,48.175,178.4219,48.175,True
+Abnormal Large,Joint6_deg,-27.4046,25.7598,-400,400,372.5954,374.2402,372.5954,True

@@ -1,0 +1,5 @@
+Scenario,Modules_Processed,Batch_Time_s,Average_Takt_Time_s,Throughput_modules_hr
+Standard,5,95.25,19.05,188.9763779527559
+Irregular,5,96.0,19.2,187.5
+Abnormal Small,2,36.6,18.3,196.72131147540983
+Abnormal Large,2,41.1,20.55,175.1824817518248

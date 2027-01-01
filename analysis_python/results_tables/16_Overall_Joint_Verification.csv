@@ -1,0 +1,25 @@
+Scenario,Joint,Minimum_deg,Maximum_deg,Range_deg,Lower_Limit_deg,Upper_Limit_deg,Result
+Standard,Joint1_deg,-27.5536,26.5069,54.060500000000005,-180,180,PASS
+Standard,Joint2_deg,-19.4772,9.0322,28.5094,-90,110,PASS
+Standard,Joint3_deg,-34.8601,-3.6767,31.183400000000002,-230,50,PASS
+Standard,Joint4_deg,-0.0,-0.0,0.0,-200,200,PASS
+Standard,Joint5_deg,-66.846,-63.4218,3.424200000000006,-115,115,PASS
+Standard,Joint6_deg,-27.5536,26.5069,54.060500000000005,-400,400,PASS
+Irregular,Joint1_deg,-27.6874,26.2814,53.9688,-180,180,PASS
+Irregular,Joint2_deg,-19.5275,9.034,28.561500000000002,-90,110,PASS
+Irregular,Joint3_deg,-34.8616,-3.6091,31.2525,-230,50,PASS
+Irregular,Joint4_deg,-0.0,-0.0,0.0,-200,200,PASS
+Irregular,Joint5_deg,-66.8633,-63.4218,3.441499999999998,-115,115,PASS
+Irregular,Joint6_deg,-27.6874,26.2814,53.9688,-400,400,PASS
+Abnormal Small,Joint1_deg,-27.3997,25.7598,53.159499999999994,-180,180,PASS
+Abnormal Small,Joint2_deg,-19.4129,9.0323,28.4452,-90,110,PASS
+Abnormal Small,Joint3_deg,-34.8602,-3.7631,31.097099999999998,-230,50,PASS
+Abnormal Small,Joint4_deg,-0.0,-0.0,0.0,-200,200,PASS
+Abnormal Small,Joint5_deg,-66.824,-63.4219,3.4020999999999972,-115,115,PASS
+Abnormal Small,Joint6_deg,-27.3997,25.7598,53.159499999999994,-400,400,PASS
+Abnormal Large,Joint1_deg,-27.4046,25.7598,53.1644,-180,180,PASS
+Abnormal Large,Joint2_deg,-19.416,9.0316,28.4476,-90,110,PASS
+Abnormal Large,Joint3_deg,-34.8597,-3.759,31.100699999999996,-230,50,PASS
+Abnormal Large,Joint4_deg,-0.0,-0.0,0.0,-200,200,PASS
+Abnormal Large,Joint5_deg,-66.825,-63.4219,3.403100000000002,-115,115,PASS
+Abnormal Large,Joint6_deg,-27.4046,25.7598,53.1644,-400,400,PASS
