@@ -1,12 +1,13 @@
 """Build the KKMM4833 Group 1 editable 16:9 PowerPoint presentation deck.
 
-Generates presentation/KKMM4833_Group1_Presentation.pptx (Title + 15 Main + 4 Appendix = 20 slides)
+Generates presentation/KKMM4833_Group1_Presentation.pptx (Title + 15 Main + 6 Appendix = 22 slides)
 using verified metrics from README.md and aspect-ratio-preserved PNG/GIF assets.
 """
 
 from __future__ import annotations
 
 import os
+import re
 from pathlib import Path
 from typing import Iterable
 
@@ -91,6 +92,168 @@ def set_cell_border(cell, color_hex: str = "CBD5E1", width_pt: float = 0.75) -> 
         solidFill.append(srgbClr)
         ln.append(solidFill)
         tcPr.append(ln)
+
+
+def set_cell_no_border(cell) -> None:
+    tcPr = cell._tc.get_or_add_tcPr()
+    for edge in ("lnL", "lnR", "lnT", "lnB"):
+        for existing in tcPr.findall(qn(f"a:{edge}")):
+            tcPr.remove(existing)
+        ln = OxmlElement(f"a:{edge}")
+        noFill = OxmlElement("a:noFill")
+        ln.append(noFill)
+        tcPr.append(ln)
+
+
+_MATH_TOKEN_RE = re.compile(r"(_\{[^}]+\}|\^\{[^}]+\})")
+
+
+def add_math_runs(
+    p,
+    expr: str,
+    font_size: float = 11.0,
+    color: RGBColor = C_TEXT,
+    bold: bool = False,
+    italic: bool = False,
+    font_name: str = FONT_MAIN,
+) -> None:
+    """Append formatted runs to paragraph p, turning _{sub} and ^{sup} into native OOXML sub/superscripts."""
+    for part in _MATH_TOKEN_RE.split(expr):
+        if not part:
+            continue
+        baseline = None
+        txt = part
+        if part.startswith("_{") and part.endswith("}"):
+            txt = part[2:-1]
+            baseline = "-25000"
+        elif part.startswith("^{") and part.endswith("}"):
+            txt = part[2:-1]
+            baseline = "32000"
+        r = p.add_run()
+        r.text = txt
+        r.font.name = font_name
+        r.font.size = Pt(font_size)
+        r.font.bold = bold
+        r.font.italic = italic
+        r.font.color.rgb = color
+        if baseline is not None:
+            rPr = r._r.get_or_add_rPr()
+            rPr.set("baseline", baseline)
+
+
+def add_math_textbox(
+    slide,
+    x: float,
+    y: float,
+    w: float,
+    h: float,
+    lines: list[tuple[str, bool, RGBColor]] | list[str],
+    font_size: float = 11.0,
+    default_color: RGBColor = C_TEXT,
+    font_name: str = FONT_MAIN,
+    align: PP_ALIGN = PP_ALIGN.LEFT,
+    valign: MSO_ANCHOR = MSO_ANCHOR.TOP,
+    space_after: float = 3.5,
+    line_spacing: float = 1.12,
+    margin: tuple[float, float, float, float] = (0.04, 0.04, 0.02, 0.02),
+):
+    tb = slide.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
+    tf = tb.text_frame
+    tf.word_wrap = True
+    tf.vertical_anchor = valign
+    tf.margin_left = Inches(margin[0])
+    tf.margin_right = Inches(margin[1])
+    tf.margin_top = Inches(margin[2])
+    tf.margin_bottom = Inches(margin[3])
+    for idx, item in enumerate(lines):
+        p = tf.paragraphs[0] if idx == 0 else tf.add_paragraph()
+        p.alignment = align
+        p.space_after = Pt(space_after)
+        p.line_spacing = line_spacing
+        if isinstance(item, tuple):
+            expr, is_bold, col = item
+        else:
+            expr, is_bold, col = item, False, default_color
+        add_math_runs(p, expr, font_size=font_size, color=col, bold=is_bold, font_name=font_name)
+    return tb
+
+
+def add_matrix_box(
+    slide,
+    x: float,
+    y: float,
+    w: float,
+    h: float,
+    rows: list[list[str]],
+    lhs: str = "",
+    lhs_w: float = 0.72,
+    col_widths: list[float] | None = None,
+    font_size: float = 10.0,
+    lhs_size: float = 11.0,
+    bg_color: RGBColor = C_WHITE,
+    bracket_color: RGBColor = C_NAVY,
+    text_color: RGBColor = C_NAVY,
+    bold_entries: bool = False,
+) -> None:
+    """Render an aligned borderless matrix table flanked by crisp vector square brackets."""
+    bx = x
+    bw = w
+    if lhs:
+        tb = slide.shapes.add_textbox(Inches(x), Inches(y), Inches(lhs_w), Inches(h))
+        tf = tb.text_frame
+        tf.word_wrap = False
+        tf.vertical_anchor = MSO_ANCHOR.MIDDLE
+        tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = 0
+        p = tf.paragraphs[0]
+        p.alignment = PP_ALIGN.RIGHT
+        add_math_runs(p, lhs, font_size=lhs_size, color=bracket_color, bold=True, font_name=FONT_MAIN)
+        bx = x + lhs_w + 0.06
+        bw = w - lhs_w - 0.06
+
+    # Draw left and right vector square brackets [ ... ]
+    t = 0.022
+    foot = min(0.095, bw * 0.06)
+    # Left bracket
+    add_rect(slide, bx, y, t, h, fill=bracket_color, border=None)
+    add_rect(slide, bx, y, foot, t, fill=bracket_color, border=None)
+    add_rect(slide, bx, y + h - t, foot, t, fill=bracket_color, border=None)
+    # Right bracket
+    rx = bx + bw
+    add_rect(slide, rx - t, y, t, h, fill=bracket_color, border=None)
+    add_rect(slide, rx - foot, y, foot, t, fill=bracket_color, border=None)
+    add_rect(slide, rx - foot, y + h - t, foot, t, fill=bracket_color, border=None)
+
+    # Borderless inner table for exact column alignment
+    n_r = len(rows)
+    n_c = len(rows[0])
+    pad_x = 0.055
+    pad_y = 0.03
+    tw = bw - 2 * pad_x
+    th = h - 2 * pad_y
+    tbl_shape = slide.shapes.add_table(n_r, n_c, Inches(bx + pad_x), Inches(y + pad_y), Inches(tw), Inches(th))
+    tbl = tbl_shape.table
+    tbl.first_row = False
+    tbl.horz_banding = False
+
+    if col_widths is None:
+        col_widths = [1.0] * n_c
+    total_cw = sum(col_widths)
+    for j, cw in enumerate(col_widths):
+        tbl.columns[j].width = Inches(tw * (cw / total_cw))
+    for i in range(n_r):
+        tbl.rows[i].height = Inches(th / n_r)
+
+    for i, rvals in enumerate(rows):
+        for j, val in enumerate(rvals):
+            cell = tbl.cell(i, j)
+            cell.fill.solid()
+            cell.fill.fore_color.rgb = bg_color
+            cell.vertical_anchor = MSO_ANCHOR.MIDDLE
+            set_cell_margins(cell, 0.02, 0.02, 0.01, 0.01)
+            set_cell_no_border(cell)
+            p = cell.text_frame.paragraphs[0]
+            p.alignment = PP_ALIGN.CENTER
+            add_math_runs(p, val, font_size=font_size, color=text_color, bold=bold_entries, font_name=FONT_MAIN)
 
 
 def set_cell_margins(cell, left: float = 0.07, right: float = 0.07, top: float = 0.04, bottom: float = 0.04) -> None:
@@ -1310,7 +1473,7 @@ def build_slide_09_demo_valid(prs: Presentation) -> None:
     add_card(slide, 0.42, 0.96, 6.14, 5.94, title="Scenario 1 — Standard (1.00 ud)", accent=C_GREEN, title_right_pad=1.80)
     add_pill(slide, 4.70, 1.11, 1.70, 0.30, "PASS · 5/5 COMPLETE", fill=C_GREEN, font_size=9.5)
     add_rect(slide, 0.58, 1.52, 5.82, 3.24, fill=C_NAVY, border=C_BORDER, border_pt=1.0, rounded=False)
-    add_picture_fit(slide, GIF_DIR / "Scenario1_Standard_Iso_Full_2x.gif", 0.62, 1.56, 5.74, 3.16)
+    add_picture_fit(slide, GIF_DIR / "Scenario1_Standard_Iso_CloseUp_2x.gif", 0.62, 1.56, 5.74, 3.16)
 
     add_rich_bullets(
         slide,
@@ -1788,7 +1951,7 @@ def build_slide_16_conclusions(prs: Presentation) -> None:
         6.30,
         6.20,
         0.42,
-        "Backup slides (Appendices A–D) available for multi-view standoff, hierarchy, full 4-corner joint matrix, and references.",
+        "Backup slides (Appendices A–F) available for multi-view standoff, hierarchy, 4-corner matrix, full DH/FK/IK derivations, and references.",
         font_size=10.5,
         italic=True,
         color=RGBColor(0xCB, 0xD5, 0xE1),
@@ -2023,6 +2186,351 @@ def build_slide_20_app_d(prs: Presentation) -> None:
     )
 
 
+def build_slide_21_app_e(prs: Presentation) -> None:
+    slide = setup_standard_slide(
+        prs,
+        "Appendix E: Full DH Transform Matrices (A₁–A₆) & FK Formulation",
+        "APPENDIX E",
+        "Appendix E",
+        "Backup",
+        C_MUTED,
+    )
+
+    # Top Left Card: General 4x4 Standard DH Transform Ai
+    add_card(slide, 0.42, 0.90, 7.62, 1.38, accent=C_NAVY)
+    add_math_textbox(
+        slide,
+        0.56,
+        0.98,
+        7.34,
+        0.24,
+        [("General Standard DH Homogeneous Link Transform A_{i} (Frame {i−1} → {i})", True, C_NAVY)],
+        font_size=10.5,
+        margin=(0, 0, 0, 0),
+    )
+    add_matrix_box(
+        slide,
+        0.54,
+        1.24,
+        7.36,
+        0.96,
+        rows=[
+            ["cos θ_{i}", "−sin θ_{i} cos α_{i}", "sin θ_{i} sin α_{i}", "a_{i} cos θ_{i}"],
+            ["sin θ_{i}", "cos θ_{i} cos α_{i}", "−cos θ_{i} sin α_{i}", "a_{i} sin θ_{i}"],
+            ["0", "sin α_{i}", "cos α_{i}", "d_{i}"],
+            ["0", "0", "0", "1"],
+        ],
+        lhs="A_{i} =",
+        lhs_w=0.62,
+        col_widths=[1.15, 1.85, 1.75, 1.25],
+        font_size=9.5,
+        lhs_size=11.0,
+        bg_color=C_WHITE,
+    )
+
+    # Top Right Card: Shorthand & Joint 2 Offset Key
+    add_card(slide, 8.20, 0.90, 4.71, 1.38, accent=C_TEAL, fill=C_TINT_TEAL)
+    add_math_textbox(
+        slide,
+        8.34,
+        0.98,
+        4.44,
+        1.24,
+        [
+            ("Notation & Joint 2 Calibration Offset", True, C_TEAL),
+            ("c_{i} = cos θ_{i},  s_{i} = sin θ_{i},  c_{23} = cos(θ_{2}+θ_{3}),  s_{23} = sin(θ_{2}+θ_{3})", False, C_TEXT),
+            ("Joint 2 offset (θ_{2}^{DH} = θ_{2}−90°):  cos(θ_{2}−90°) = s_{2},  sin(θ_{2}−90°) = −c_{2}", False, C_TEXT),
+            ("Links (mm):  d_{1}=352,  a_{1}=70,  a_{2}=360,  d_{4}=380,  d_{6}=215", True, C_NAVY),
+        ],
+        font_size=9.6,
+        space_after=2.8,
+        margin=(0, 0, 0, 0),
+    )
+
+    # Middle 3x2 Grid: Explicit A1-A6 Homogeneous Matrices
+    matrices = [
+        (
+            "A_{1} =",
+            "Joint 1 (d_{1}=352, a_{1}=70, α_{1}=−90°)",
+            [["c_{1}", "0", "−s_{1}", "70c_{1}"], ["s_{1}", "0", "c_{1}", "70s_{1}"], ["0", "−1", "0", "352"], ["0", "0", "0", "1"]],
+            [0.85, 0.72, 0.85, 1.10],
+        ),
+        (
+            "A_{2} =",
+            "Joint 2 (θ_{2}−90°, a_{2}=360, α_{2}=0°)",
+            [["s_{2}", "c_{2}", "0", "360s_{2}"], ["−c_{2}", "s_{2}", "0", "−360c_{2}"], ["0", "0", "1", "0"], ["0", "0", "0", "1"]],
+            [0.82, 0.72, 0.62, 1.32],
+        ),
+        (
+            "A_{3} =",
+            "Joint 3 (d_{3}=0, a_{3}=0, α_{3}=−90°)",
+            [["c_{3}", "0", "−s_{3}", "0"], ["s_{3}", "0", "c_{3}", "0"], ["0", "−1", "0", "0"], ["0", "0", "0", "1"]],
+            [0.95, 0.85, 0.95, 0.75],
+        ),
+        (
+            "A_{4} =",
+            "Joint 4 (d_{4}=380, a_{4}=0, α_{4}=+90°)",
+            [["c_{4}", "0", "s_{4}", "0"], ["s_{4}", "0", "−c_{4}", "0"], ["0", "1", "0", "380"], ["0", "0", "0", "1"]],
+            [0.92, 0.75, 0.95, 0.90],
+        ),
+        (
+            "A_{5} =",
+            "Joint 5 (d_{5}=0, a_{5}=0, α_{5}=−90°)",
+            [["c_{5}", "0", "−s_{5}", "0"], ["s_{5}", "0", "c_{5}", "0"], ["0", "−1", "0", "0"], ["0", "0", "0", "1"]],
+            [0.95, 0.85, 0.95, 0.75],
+        ),
+        (
+            "A_{6} =",
+            "Joint 6 / TCP (d_{6}=215 mm, α_{6}=0°)",
+            [["c_{6}", "−s_{6}", "0", "0"], ["s_{6}", "c_{6}", "0", "0"], ["0", "0", "1", "215"], ["0", "0", "0", "1"]],
+            [0.90, 0.95, 0.75, 0.90],
+        ),
+    ]
+    cw = 4.05
+    ch = 1.38
+    gx = 0.17
+    gy = 0.11
+    for idx, (lhs, sub, mrows, cws) in enumerate(matrices):
+        c = idx % 3
+        r = idx // 3
+        cx = 0.42 + c * (cw + gx)
+        cy = 2.38 + r * (ch + gy)
+        add_card(slide, cx, cy, cw, ch, accent=C_NAVY_MID if r == 0 else C_ORANGE)
+        add_math_textbox(
+            slide, cx + 0.12, cy + 0.08, cw - 0.24, 0.22, [(sub, True, C_MUTED)], font_size=9.2, margin=(0, 0, 0, 0)
+        )
+        add_matrix_box(
+            slide,
+            cx + 0.10,
+            cy + 0.32,
+            cw - 0.20,
+            0.98,
+            rows=mrows,
+            lhs=lhs,
+            lhs_w=0.56,
+            col_widths=cws,
+            font_size=9.8,
+            lhs_size=11.0,
+            bg_color=C_WHITE,
+        )
+
+    # Bottom Left Card: Explicit 4x4 T0^3 = A1*A2*A3
+    add_card(slide, 0.42, 5.36, 7.20, 1.58, accent=C_NAVY, fill=C_TINT_BLUE)
+    add_math_textbox(
+        slide,
+        0.56,
+        5.44,
+        6.92,
+        0.24,
+        [("Positioning Arm Forward Chain  T_{0}^{3} = A_{1} · A_{2} · A_{3}", True, C_NAVY)],
+        font_size=10.5,
+        margin=(0, 0, 0, 0),
+    )
+    add_matrix_box(
+        slide,
+        0.54,
+        5.72,
+        6.94,
+        1.12,
+        rows=[
+            ["c_{1}·s_{23}", "s_{1}", "c_{1}·c_{23}", "c_{1}(70 + 360s_{2})"],
+            ["s_{1}·s_{23}", "−c_{1}", "s_{1}·c_{23}", "s_{1}(70 + 360s_{2})"],
+            ["c_{23}", "0", "−s_{23}", "352 + 360c_{2}"],
+            ["0", "0", "0", "1"],
+        ],
+        lhs="T_{0}^{3} =",
+        lhs_w=0.66,
+        col_widths=[1.15, 0.78, 1.15, 2.20],
+        font_size=9.8,
+        lhs_size=11.0,
+        bg_color=C_TINT_BLUE,
+    )
+
+    # Bottom Right Card: Full Chain T0^6, Wrist Center & Zero-Pose Check
+    add_card(slide, 7.80, 5.36, 5.11, 1.58, accent=C_GREEN)
+    add_math_textbox(
+        slide,
+        7.94,
+        5.44,
+        4.84,
+        1.44,
+        [
+            ("Full Base-to-TCP Chain & Zero-Pose Check", True, C_NAVY),
+            ("T_{0}^{6} = T_{0}^{3} · A_{4} · A_{5} · A_{6}  =  [ R_{0}^{6}   P_{0}^{6} ;   0   1 ]", True, C_NAVY_MID),
+            ("Wrist center:   P_{w} = P_{0}^{3} + 380 · z_{3}", False, C_TEXT),
+            ("Nozzle tip:      P_{0}^{6} = P_{w} + 215 · R_{0}^{6} · [0, 0, 1]^{T}", False, C_TEXT),
+            ("Zero-pose check (q = 0°):  TCP = (665, 0, 712) mm  ✓", True, C_GREEN),
+        ],
+        font_size=10.2,
+        space_after=3.5,
+        margin=(0, 0, 0, 0),
+    )
+
+
+def build_slide_22_app_f(prs: Presentation) -> None:
+    slide = setup_standard_slide(
+        prs,
+        "Appendix F: Full Decoupled IK Algebra & Corner 1 Derivation",
+        "APPENDIX F",
+        "Appendix F",
+        "Backup",
+        C_MUTED,
+    )
+
+    # Left Top Card: Position Sub-Problem (Joints 1-3)
+    add_card(slide, 0.42, 0.90, 6.08, 2.48, accent=C_ORANGE)
+    add_math_textbox(
+        slide,
+        0.56,
+        0.99,
+        5.80,
+        2.32,
+        [
+            ("1. Position Sub-Problem (Joints 1–3, Spherical Wrist Center)", True, C_ORANGE),
+            ("P_{w} = P_{0}^{6} − 215 · [0, 0, −1]^{T}     ⇒     P_{wz} = P_{z} + 215 mm", False, C_NAVY),
+            ("θ_{1} = atan2(P_{wy}, P_{wx})", False, C_NAVY),
+            ("r = √(P_{wx}^{2} + P_{wy}^{2}) − 70,       s = P_{wz} − 352", False, C_NAVY),
+            ("cos β = (r^{2} + s^{2} − 360^{2} − 380^{2}) / (2 · 360 · 380)", False, C_NAVY),
+            ("θ_{3} = β − 90°     (positive elbow-up root)", False, C_NAVY),
+            ("θ_{2} = atan2(r, s) − atan2(380·sin β,  360 + 380·cos β)", False, C_NAVY),
+        ],
+        font_size=10.8,
+        space_after=4.0,
+        margin=(0, 0, 0, 0),
+    )
+
+    # Left Bottom Card: Orientation Sub-Problem (Joints 4-6)
+    add_card(slide, 0.42, 3.50, 6.08, 2.82, accent=C_TEAL)
+    add_math_textbox(
+        slide,
+        0.56,
+        3.59,
+        5.80,
+        0.26,
+        [("2. Orientation Sub-Problem (Joints 4–6, R_{0}^{6} = diag(1, −1, −1))", True, C_TEAL)],
+        font_size=10.8,
+        margin=(0, 0, 0, 0),
+    )
+    add_matrix_box(
+        slide,
+        0.56,
+        3.90,
+        5.78,
+        1.14,
+        rows=[
+            ["c_{1}·s_{23}", "−s_{1}·s_{23}", "−c_{23}"],
+            ["s_{1}", "c_{1}", "0"],
+            ["c_{1}·c_{23}", "−s_{1}·c_{23}", "s_{23}"],
+        ],
+        lhs="M = R_{3}^{6} = (R_{0}^{3})^{T} R_{0}^{6} =",
+        lhs_w=2.12,
+        col_widths=[1.25, 1.35, 1.05],
+        font_size=10.2,
+        lhs_size=10.2,
+        bg_color=C_WHITE,
+    )
+    add_rect(slide, 0.56, 5.14, 5.80, 1.06, fill=C_TINT_TEAL, border=C_BORDER, border_pt=0.8, rounded=True)
+    add_math_textbox(
+        slide,
+        0.68,
+        5.20,
+        5.56,
+        0.94,
+        [
+            ("θ_{5} = atan2(√(M_{13}^{2} + M_{23}^{2}), M_{33}),   θ_{4} = atan2(−M_{23}, −M_{13})", False, C_NAVY),
+            ("θ_{6} = atan2(−M_{32}, M_{31})", False, C_NAVY),
+            ("Vertical Nozzle Simplification:   θ_{4} = 0°,   θ_{5} = 90° − θ_{2} − θ_{3},   θ_{6} = θ_{1}", True, C_TEAL),
+        ],
+        font_size=10.2,
+        space_after=3.5,
+        margin=(0, 0, 0, 0),
+    )
+
+    # Right Column Card: Complete Worked Solution (Module 1, Corner 1)
+    add_card(slide, 6.70, 0.90, 6.21, 5.42, accent=C_NAVY)
+    add_math_textbox(
+        slide,
+        6.84,
+        0.99,
+        5.93,
+        2.96,
+        [
+            ("3. Worked Solution — Module 1, Corner 1: (424.5, −183.4, 250.0) mm", True, C_NAVY),
+            ("P_{w} = (424.5, −183.4, 250.0 + 215.0) = (424.5, −183.4, 465.0) mm", False, C_TEXT),
+            ("θ_{1} = atan2(−183.4, 424.5) = −23.366°", True, C_NAVY_MID),
+            ("r = √(424.5^{2} + (−183.4)^{2}) − 70 = 462.42 − 70 = 392.42 mm", False, C_TEXT),
+            ("s = 465.0 − 352.0 = 113.00 mm", False, C_TEXT),
+            ("cos β = (392.42^{2} + 113.00^{2} − 360^{2} − 380^{2}) / (2·360·380) = −0.3919", False, C_TEXT),
+            ("β = 113.075°     ⇒     θ_{3} = 113.075° − 90° = 23.075°", True, C_NAVY_MID),
+            ("θ_{2} = atan2(392.42, 113.00) − atan2(380·sin 113.075°, 360 + 380·cos 113.075°)", False, C_TEXT),
+            ("     = 73.936° − 58.879° = 15.057°", True, C_NAVY_MID),
+        ],
+        font_size=10.3,
+        space_after=3.2,
+        margin=(0, 0, 0, 0),
+    )
+
+    # Numerical 3x3 M = R3^6 Matrix
+    add_matrix_box(
+        slide,
+        6.86,
+        3.96,
+        5.88,
+        1.14,
+        rows=[
+            ["0.5668", "0.2449", "−0.7866"],
+            ["−0.3966", "0.9180", "0.0000"],
+            ["0.7221", "0.3120", "0.6175"],
+        ],
+        lhs="M = R_{3}^{6} =",
+        lhs_w=1.22,
+        col_widths=[1.35, 1.35, 1.35],
+        font_size=10.4,
+        lhs_size=10.6,
+        bg_color=C_WHITE,
+        bold_entries=True,
+    )
+
+    # Extracted Wrist Angles Box
+    add_rect(slide, 6.84, 5.20, 5.93, 1.00, fill=C_TINT_BLUE, border=C_BORDER, border_pt=0.8, rounded=True)
+    add_math_textbox(
+        slide,
+        6.96,
+        5.26,
+        5.70,
+        0.88,
+        [
+            ("θ_{5} = atan2(0.7866, 0.6175) = 51.868°,     θ_{4} = atan2(0, 0.7866) = 0.000°", True, C_NAVY),
+            ("θ_{6} = atan2(−0.3120, 0.7221) = −23.366°    (exact match: θ_{6} = θ_{1})", True, C_NAVY),
+            ("Solved DH Vector:  [−23.366°, 15.057°, 23.075°, 0.000°, 51.868°, −23.366°]", True, C_TEAL),
+        ],
+        font_size=10.1,
+        space_after=3.0,
+        margin=(0, 0, 0, 0),
+    )
+
+    # Bottom Full-Width Green Verification Bar
+    add_rect(slide, 0.42, 6.42, 12.49, 0.52, fill=C_TINT_GREEN, border=C_GREEN, border_pt=1.2, rounded=True)
+    add_math_textbox(
+        slide,
+        0.54,
+        6.47,
+        12.25,
+        0.42,
+        [
+            (
+                "θ_{2}+θ_{3}+θ_{5} = 90.000° (vertical nozzle)  |  MATLAB FK err = 8.04×10^{−14} mm  |  CoppeliaSim V4 match after (+69, 0, −77.1) mm & J2/J3/J5 flip: Max |Δq| = 0.008° (C1), 0.010° overall",
+                True,
+                C_GREEN,
+            )
+        ],
+        font_size=9.7,
+        align=PP_ALIGN.CENTER,
+        valign=MSO_ANCHOR.MIDDLE,
+        margin=(0, 0, 0, 0),
+    )
+
+
 # ---------------------------------------------------------------------------
 # Main Entrypoint
 # ---------------------------------------------------------------------------
@@ -2052,6 +2560,8 @@ def main() -> None:
         build_slide_18_app_b,
         build_slide_19_app_c,
         build_slide_20_app_d,
+        build_slide_21_app_e,
+        build_slide_22_app_f,
     ]
     for fn in builders:
         fn(prs)
