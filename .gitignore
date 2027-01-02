@@ -18,3 +18,7 @@ __pycache__/
 
 # CoppeliaSim runtime auto-generated CSV inside scenes/
 simulation/scenes/VDA355_Conveyor_Log.csv
+
+# Rendered slide preview PNGs (local visual QA only)
+presentation/preview_pngs/
+
