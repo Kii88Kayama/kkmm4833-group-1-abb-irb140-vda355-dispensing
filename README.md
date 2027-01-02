@@ -63,7 +63,7 @@ The **ABB IRB 140** is a compact 6-DOF articulated industrial robot equipped wit
   <em>Figure 2: Multi-view ABB IRB 140 manipulator showcase and annotated kinematic component breakdown (d6 = 215.0 mm).</em>
 </p>
 
-### Technical Specifications
+### 2.1 Technical Specifications
 
 *Verified against the ABB IRB 140 datasheet and Product Specification (`3HAC041346-001`):*
 
@@ -78,7 +78,7 @@ The **ABB IRB 140** is a compact 6-DOF articulated industrial robot equipped wit
 | **Protection Rating** | `IP67` (standard) |
 | **Verified Kinematic Link Dimensions** | `d1 = 352 mm`, `a1 = 70 mm`, `a2 = 360 mm`, `d4 = 380 mm`, Wrist Flange = `65 mm`, Dispensing Nozzle = `150 mm` → `d6 = 215 mm` |
 
-### 6-DOF Joint Architecture, Working Ranges & Maximum Speeds
+### 2.2 6-DOF Joint Architecture, Working Ranges & Maximum Speeds
 
 | Joint | Type | Kinematic Function | Working Range | Max Speed |
 | :---: | :---: | :--- | :---: | :---: |
@@ -88,6 +88,20 @@ The **ABB IRB 140** is a compact 6-DOF articulated industrial robot equipped wit
 | **`J4`** | Revolute | Forearm roll around link axis | `+200° to −200°` | `360°/s` |
 | **`J5`** | Revolute | Spherical wrist pitch (maintains 90° vertical nozzle) | `+115° to −115°` | `360°/s` |
 | **`J6`** | Revolute | Wrist / tool flange roll | `+400° to −400°` | `450°/s` |
+
+### 2.3 Manipulator Configuration Comparison & Selection Justification
+
+| Criteria | Cartesian | SCARA | Delta | Articulated (Selected) |
+| :--- | :--- | :--- | :--- | :--- |
+| **Typical DOF** | 3 | 4 | 3–4 | 6 |
+| **Movement** | Linear | Mainly planar | Parallel | Flexible 3D |
+| **Orientation Flexibility** | Low | Moderate | Limited | High |
+| **Operating Speed** | High | High | Very high | High |
+| **Programming Complexity** | Low | Moderate | Moderate | High |
+| **Workspace** | Rectangular | Cylindrical | Dome-shaped | Complex 3D |
+| **Dispensing Suitability** | Suitable | Suitable | Application dependent | **Highly suitable** |
+
+The **ABB IRB 140** articulated manipulator is selected because it combines 6-DOF spatial motion, `810 mm` reach, `6 kg` payload capacity, and `±0.03 mm` ISO 9283 position repeatability (ABB Robotics 2019). Its 3-axis spherical wrist enables decoupled analytical inverse kinematics for strict `90°` vertical nozzle orientation along the VDA 355 perimeter while preserving full 3D orientation flexibility for more complex future EV battery enclosures. In addition, native model support in CoppeliaSim EDU (Rohmer et al. 2013) enables complete virtual commissioning and kinematic verification.
 
 ---
 
@@ -108,7 +122,7 @@ Top-Lid Placement & Compression Sealing
 Adhesive Curing & IP67/IP68 Leak Inspection
 ```
 
-*Detailed manipulator configuration comparisons (IRB 140 vs. SCARA/Cartesian/Cobot), qualitative pros/cons, implementation challenges, and Industry 4.0 upgrades will be integrated in Commit 3 alongside Member 4's finalized sections.*
+*See [Section 2.3 (Manipulator Configuration Comparison & Selection Justification)](#23-manipulator-configuration-comparison--selection-justification) and [Section 9 (Automation Evaluation, Implementation Challenges & Industry 4.0 Roadmap)](#9-automation-evaluation-implementation-challenges--industry-40-roadmap) for the full configuration trade-off, qualitative engineering assessment, and Industry 4.0 upgrade roadmap.*
 
 ---
 
@@ -672,7 +686,47 @@ Post-processing of the four CoppeliaSim telemetry logs (`data/telemetry/`) was p
 
 ---
 
-## 9. Repository Structure
+## 9. Automation Evaluation, Implementation Challenges & Industry 4.0 Roadmap
+
+### 9.1 Advantages, Limitations & Throughput Sensitivity
+
+| Aspect | Advantages | Limitations |
+| :--- | :--- | :--- |
+| **Productivity** | Automated, repeatable production cycles (`188.98 modules/hr` Standard; `187.50 modules/hr` Irregular) | Production halts during upstream spacing or system faults |
+| **Precision** | Controlled TCP path (`≤ 0.0010 mm` X, `≤ 0.0002 mm` Y, Max \|ΔZ\| = `0.001 mm`) and fixed 90° nozzle | Requires periodic TCP and optical sensor calibration |
+| **Safety** | Automated detection of abnormal module spacing (`[0.70, 1.60] ud` JAM/EMPTY watchdog) | Requires certified industrial guarding and safety controllers physically |
+| **Product Quality** | Consistent `100.0 mm/s` dispensing (`98.53%` within `95–105 mm/s`) for uniform bead geometry | Graphical bead only; actual adhesive rheology and curing not simulated |
+| **Labour** | Reduces repetitive manual dispensing and chemical exposure | Requires skilled automation and maintenance personnel |
+| **Cost** | Potential long-term operational savings via consistent takt and reduced scrap | High upfront capital investment and ongoing maintenance cost |
+| **Flexibility** | Reprogrammable for alternative module footprints or trajectories | Product geometry changes require path reprogramming and validation |
+
+- **Throughput Sensitivity:** Irregular valid spacing (`0.75–1.40 ud`) produces only a **0.78%** throughput reduction relative to uniform spacing (`(188.98 − 187.50) / 188.98 × 100 = 0.78%`), confirming robust tolerance to upstream feed variations.
+
+### 9.2 Industrial Implementation Challenges & Simulation Boundaries
+
+| Challenge | Proposed Engineering Mitigation |
+| :--- | :--- |
+| **Robot & Sensor Calibration** | Scheduled TCP tool-frame and optical beam alignment checks |
+| **High Initial Investment** | Structured cost-benefit and return on investment (ROI) evaluation |
+| **Equipment Breakdown** | Preventive and data-driven predictive maintenance scheduling |
+| **Industrial Safety Requirements** | Certified safety fencing, E-stops, light curtains, and safety PLCs |
+
+CoppeliaSim bead deposition is kinematic and graphical only—physical trials are required to validate adhesive viscosity, dispensing flow rate, curing behavior, and IP67/IP68 bond strength. Similarly, the Lua spacing watchdog operates as a software process-fault monitor and does not replace certified industrial safety hardware on the factory floor.
+
+### 9.3 Industry 4.0 Upgrades & Future Trends
+
+| Technology | Proposed Cell Integration | Expected Manufacturing Benefit |
+| :--- | :--- | :--- |
+| **Industrial IoT (IIoT)** | Real-time telemetry streaming of robot, conveyor, and sensor states | Continuous production monitoring and OEE tracking |
+| **Machine Vision** | Inline 2D/3D inspection of bead width, continuity, and flange alignment | Automated zero-defect quality control |
+| **Artificial Intelligence** | Historical telemetry analytics for fault prediction (Bousdekis et al. 2021) | Reduced unplanned downtime via predictive maintenance |
+| **Digital Twin** | Live synchronization between physical cell and virtual model (Huang et al. 2021) | Real-time process optimization and virtual commissioning |
+| **Advanced Sensors** | Inline nozzle standoff, dispensing pressure, and adhesive flow monitoring | Closed-loop bead consistency across viscosity drift |
+| **PLC & SCADA** | Factory-floor supervisory control and batch logging integration | Standardized line coordination and unit-level traceability |
+
+---
+
+## 10. Repository Structure
 
 ```text
 kkmm4833-group-1-abb-irb140-vda355-dispensing/
@@ -746,7 +800,7 @@ kkmm4833-group-1-abb-irb140-vda355-dispensing/
 
 ---
 
-## 10. How to Run & Reproduce
+## 11. How to Run & Reproduce
 
 1. **CoppeliaSim EDU Simulation:**
    - Open any scenario scene file in [`simulation/scenes/`](simulation/scenes/) using **CoppeliaSim EDU** (e.g., `VDA355_Dispensing_IRB140_V4_Standard.ttt`).
@@ -762,11 +816,23 @@ kkmm4833-group-1-abb-irb140-vda355-dispensing/
 
 ---
 
-## 11. Group 1 Roster & Contributions
+## 12. Group 1 Roster & Contributions
 
-| Name | Matric No. | Role & Contributions |
-| :--- | :---: | :--- |
-| **Ooi Jiazan** | `A200032` | **Group Leader** — CoppeliaSim 3D Workcell, Lua Closed-Loop Controller, DLS IK, Watchdog, Telemetry & Repo Integration |
-| **Muhammad Qayyum Haikal Bin Hateem** | `A203074` | ABB IRB 140 Specs, Standard DH, Analytical FK/IK & MATLAB Verification |
-| **Nur'Ain Jasmeen Binti Jamal** | `A202511` | Python Telemetry Post-Processing, Path/Velocity/Joint Plotting & Watchdog Analysis |
-| **Nur Azreen Ayuni Binti Muhamad Faizul** | `A203798` | VDA 355 EV Battery Case Study, Robot Selection, Automation Evaluation & Master Slide Deck |
+| Name | Matric No. | Role & Contributions | Status |
+| :--- | :---: | :--- | :---: |
+| **Ooi Jiazan** | `A200032` | **Group Leader** — CoppeliaSim 3D Workcell, Lua Closed-Loop Controller, DLS IK, Watchdog, Telemetry & Repo Integration | Complete |
+| **Muhammad Qayyum Haikal Bin Hateem** | `A203074` | ABB IRB 140 Specs, Standard DH, Analytical FK/IK & MATLAB Verification | Complete |
+| **Nur'Ain Jasmeen Binti Jamal** | `A202511` | Python Telemetry Post-Processing, Path/Velocity/Joint Plotting & Watchdog Analysis | Complete |
+| **Nur Azreen Ayuni Binti Muhamad Faizul** | `A203798` | VDA 355 EV Battery Case Study, Robot Selection, Automation Evaluation, Industry 4.0 Roadmap & Master Slide Deck | Complete |
+
+*All technical deliverables—simulation scenes, MATLAB kinematics, Python telemetry analytics, and engineering evaluation sections—are integrated. Only final compiled PDFs in `docs/` and the Google Drive walkthrough video link remain pending for Commit 4B.*
+
+---
+
+## 13. References
+
+1. ABB Robotics. 2019. *Product Specification: IRB 140 (Document ID: 3HAC041346-001)*. Västerås: ABB AB Robotics.
+2. Bousdekis, A., Lepenioti, K., Apostolou, D. & Mentzas, G. 2021. A review of data-driven decision-making methods for Industry 4.0 maintenance applications. *Electronics* 10(7): 828. https://doi.org/10.3390/electronics10070828
+3. Huang, Z., Shen, Y., Li, J., Fey, M. & Brecher, C. 2021. A survey on AI-driven digital twins in Industry 4.0: smart manufacturing and advanced robotics. *Sensors* 21(19): 6340. https://doi.org/10.3390/s21196340
+4. Nakamura, Y. & Hanafusa, H. 1986. Inverse kinematic solutions with singularity robustness for robot manipulator control. *Journal of Dynamic Systems, Measurement, and Control* 108(3): 163–171.
+5. Rohmer, E., Singh, S.P.N. & Freese, M. 2013. V-REP: A versatile and scalable robot simulation framework. *Proceedings of the 2013 IEEE/RSJ International Conference on Intelligent Robots and Systems*, pp. 1321–1326.
